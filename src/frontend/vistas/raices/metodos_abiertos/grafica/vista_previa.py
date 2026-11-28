@@ -26,7 +26,6 @@ _MENSAJE_INICIAL = "Escribe una función para ver su gráfica previa."
 
 
 def _montar_panel_vista_previa(panel) -> None:
-    """Construye la cabecera con controles de encuadre, el estado y el nodo Plotly."""
     with ui.row().classes("w-full items-center justify-between gap-2 flex-wrap"):
         panel.titulo = ui.label("Gráfica previa").classes("text-xl font-semibold texto-principal")
         with ui.row().classes("items-center gap-2 flex-wrap"):
@@ -77,6 +76,33 @@ def _encuadrar_panel(panel, evento) -> None:
     elif relayout["rango"] != panel.rango_activo:
         panel._rango_camara = relayout["rango"]
         panel._programar_muestreo(limpiar_previa=False)
+
+
+async def _ejecutar_actualizacion_panel(panel) -> None:
+    tarea = asyncio.current_task()
+    revision, rango = panel._revision, panel.rango_activo
+    captura = {"expresion": panel._obtener_expresion(), "x_min": rango[0], "x_max": rango[1]}
+    panel.estado.props("aria-busy=true")
+    try:
+        respuesta = await panel.coordinador.ejecutar(captura)
+        if respuesta is not None and panel._vigente(revision, tarea, captura):
+            panel.respuesta = respuesta
+            panel._revision_muestra += 1
+            panel.estado.set_text(respuesta["mensaje"])
+            panel._actualizar_figura()
+    except asyncio.CancelledError:
+        return
+    except Exception:
+        _registro.warning("No se pudo preparar la gráfica previa de métodos abiertos")
+        if panel._vigente(revision, tarea, captura):
+            panel.respuesta = None
+            panel.estado.set_text("No se pudo dibujar la función. Revisa la expresión.")
+            panel._actualizar_figura()
+    finally:
+        if panel.tarea is tarea:
+            panel.tarea = None
+            if not panel.estado.is_deleted:
+                panel.estado.props("aria-busy=false")
 
 
 class PanelVistaPrevia:
@@ -226,31 +252,7 @@ class PanelVistaPrevia:
             await self._actualizar()
 
     async def _actualizar(self) -> None:
-        tarea = asyncio.current_task()
-        revision = self._revision
-        rango = self.rango_activo
-        captura = {"expresion": self._obtener_expresion(), "x_min": rango[0], "x_max": rango[1]}
-        self.estado.props("aria-busy=true")
-        try:
-            respuesta = await self.coordinador.ejecutar(captura)
-            if respuesta is not None and self._vigente(revision, tarea, captura):
-                self.respuesta = respuesta
-                self._revision_muestra += 1
-                self.estado.set_text(respuesta["mensaje"])
-                self._actualizar_figura()
-        except asyncio.CancelledError:
-            return
-        except Exception:
-            _registro.warning("No se pudo preparar la gráfica previa de métodos abiertos")
-            if self._vigente(revision, tarea, captura):
-                self.respuesta = None
-                self.estado.set_text("No se pudo dibujar la función. Revisa la expresión.")
-                self._actualizar_figura()
-        finally:
-            if self.tarea is tarea:
-                self.tarea = None
-                if not self.estado.is_deleted:
-                    self.estado.props("aria-busy=false")
+        await _ejecutar_actualizacion_panel(self)
 
     def _encuadrar(self, evento) -> None:
         _encuadrar_panel(self, evento)
