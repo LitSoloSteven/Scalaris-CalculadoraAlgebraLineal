@@ -31,6 +31,25 @@ def _renderizar_bloque_matriz(
         ui.html(html_tabla_matriz(matriz))
 
 
+_MATRICES_RESUMEN_ADJUNTA = (
+    ("Matriz de menores M", "menores", "menores_latex", "M"),
+    ("Matriz de cofactores C", "cofactores", "cofactores_latex", "C"),
+    ("Matriz adjunta adj(A) = Cᵀ", "adjunta", "adjunta_latex", r"\operatorname{adj}(A)"),
+)
+
+
+def _renderizar_nota_adjunta(resultado: dict) -> None:
+    if resultado.get("inversa") is not None:
+        det_texto = resultado.get("determinante_texto") or ""
+        ui.label(
+            f"Inversa exacta: A⁻¹ = (1 / det(A)) · adj(A), con det(A) = {det_texto}."
+        ).classes("texto-secundario fuente-pequena")
+        return
+    ui.label(
+        "Como det(A) = 0, no se divide entre el determinante y A⁻¹ no existe."
+    ).classes("texto-secundario fuente-pequena")
+
+
 def renderizar_resumen_matrices_adjunta(resultado: dict, dimension: int) -> None:
     """Presenta menores, cofactores, adjunta y fórmula final con desplazamiento seguro."""
     datos_adjunta = resultado.get("datos_adjunta")
@@ -47,36 +66,15 @@ def renderizar_resumen_matrices_adjunta(resultado: dict, dimension: int) -> None
             ui.label(
                 "En matrices 1×1 el menor M₁,₁ es vacío y su determinante vale 1 por convención."
             ).classes("texto-secundario text-sm")
-        _renderizar_bloque_matriz(
-            "Matriz de menores M",
-            datos_adjunta.get("menores"),
-            datos_adjunta.get("menores_latex"),
-            "M",
-            mostrar_latex,
-        )
-        _renderizar_bloque_matriz(
-            "Matriz de cofactores C",
-            datos_adjunta.get("cofactores"),
-            datos_adjunta.get("cofactores_latex"),
-            "C",
-            mostrar_latex,
-        )
-        _renderizar_bloque_matriz(
-            "Matriz adjunta adj(A) = Cᵀ",
-            datos_adjunta.get("adjunta"),
-            datos_adjunta.get("adjunta_latex"),
-            r"\operatorname{adj}(A)",
-            mostrar_latex,
-        )
-        if resultado.get("inversa") is not None:
-            det_texto = resultado.get("determinante_texto") or ""
-            ui.label(
-                f"Inversa exacta: A⁻¹ = (1 / det(A)) · adj(A), con det(A) = {det_texto}."
-            ).classes("texto-secundario fuente-pequena")
-        else:
-            ui.label(
-                "Como det(A) = 0, no se divide entre el determinante y A⁻¹ no existe."
-            ).classes("texto-secundario fuente-pequena")
+        for titulo, clave_matriz, clave_latex, etiqueta_latex in _MATRICES_RESUMEN_ADJUNTA:
+            _renderizar_bloque_matriz(
+                titulo,
+                datos_adjunta.get(clave_matriz),
+                datos_adjunta.get(clave_latex),
+                etiqueta_latex,
+                mostrar_latex,
+            )
+        _renderizar_nota_adjunta(resultado)
 
 
 def renderizar_singular_adjunta(resultado: dict, dimension: int) -> None:

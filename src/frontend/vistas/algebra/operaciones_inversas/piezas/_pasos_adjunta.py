@@ -150,21 +150,23 @@ def _renderizar_cofactor(paso_fuente: Mapping[str, Any], detalle: Mapping[str, A
         renderizar_latex(paso_fuente["detalle_latex"])
 
 
+_ENCABEZADOS_FIJOS = {
+    "planteamiento": "Fórmula general de la inversa por adjunta",
+    "cofactores": "Matriz de cofactores C",
+    "transposicion": "Transposición: adj(A) = Cᵀ",
+    "verificacion": "Comprobación exacta con fracciones",
+}
+
+
 def _encabezado_paso_general(paso_fuente: Mapping[str, Any], tiene_inversa: bool) -> str | None:
     tipo = paso_fuente.get("tipo")
-    valor_texto = paso_fuente.get("valor_texto")
-    if tipo == "planteamiento":
-        return "Fórmula general de la inversa por adjunta"
+    if tipo in _ENCABEZADOS_FIJOS:
+        return _ENCABEZADOS_FIJOS[tipo]
     if tipo == "determinante":
+        valor_texto = paso_fuente.get("valor_texto")
         return f"Determinante exacto: det(A) = {valor_texto}" if valor_texto is not None else "Cálculo del determinante"
-    if tipo == "cofactores":
-        return "Matriz de cofactores C"
-    if tipo == "transposicion":
-        return "Transposición: adj(A) = Cᵀ"
     if tipo == "division":
         return "División entre det(A)" if tiene_inversa else "Matriz singular: det(A) = 0, A⁻¹ no existe"
-    if tipo == "verificacion":
-        return "Comprobación exacta con fracciones"
     if tipo == "conclusion":
         return "Resultado final certificado" if tiene_inversa else "Conclusión: matriz singular sin inversa"
     return None

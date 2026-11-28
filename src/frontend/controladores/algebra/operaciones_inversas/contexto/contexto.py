@@ -13,26 +13,29 @@ from src.backend.utilidades.formato.formateadores import formatear_fraccion_text
 from src.frontend.presentacion.sugerencias import Senales
 
 
+def _preparar_singular_contexto(resultado: dict) -> dict:
+    datos: dict = {'estado': 'SINGULAR', 'mensaje': 'Matriz singular (det = 0).'}
+    if resultado.get('metodo'):
+        datos['metodo'] = resultado['metodo']
+    datos_adjunta = resultado.get('datos_adjunta')
+    if isinstance(datos_adjunta, dict) and datos_adjunta.get('adjunta') is not None:
+        datos['tiene_adjunta'] = True
+    return datos
+
+
 def preparar_resultado_contexto(resultado: dict | None, dimension: int) -> dict | None:
     """Serializa el resultado vigente sin incluir matrices fuera de la ventana de IA."""
     if not resultado:
         return None
     estado = resultado.get('estado')
-    metodo = resultado.get('metodo')
     if estado == 'SINGULAR':
-        datos = {'estado': 'SINGULAR', 'mensaje': 'Matriz singular (det = 0).'}
-        if metodo:
-            datos['metodo'] = metodo
-        datos_adjunta = resultado.get('datos_adjunta')
-        if isinstance(datos_adjunta, dict) and datos_adjunta.get('adjunta') is not None:
-            datos['tiene_adjunta'] = True
-        return datos
+        return _preparar_singular_contexto(resultado)
     if estado != 'EXITO':
         return {'estado': 'ERROR'}
     datos = {'estado': 'EXITO', 'determinante': resultado.get('determinante_texto'),
              'pasos_totales': resultado.get('estadisticas', {}).get('total', 0)}
-    if metodo:
-        datos['metodo'] = metodo
+    if resultado.get('metodo'):
+        datos['metodo'] = resultado['metodo']
     inversa = resultado.get('inversa')
     if dimension <= DIMENSION_MAXIMA_CONTEXTO_INVERSA and inversa:
         datos['inversa'] = describir_matriz([[formatear_fraccion_texto(valor) for valor in fila] for fila in inversa.datos])
