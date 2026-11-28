@@ -24,7 +24,7 @@ def registrar_vista_subespacios(monkeypatch):
 ])
 def test_demostracion_generadores(monkeypatch, vectores, indices_pivote, paso_base):
     """Comprueba dimensión, columnas originales y procedimiento desde la vista."""
-    async def comprobar(vista, _cliente):
+    async def _comprobar(vista, _cliente):
         assert vista.esta_completamente_vacio()
         captura = {f"v_{indice}": list(vector) for indice, vector in enumerate(vectores, 1)}
         vista.captura_generadores.cargar_generadores(captura)
@@ -43,7 +43,7 @@ def test_demostracion_generadores(monkeypatch, vectores, indices_pivote, paso_ba
         assert pasos[0].descripcion == "Matriz de generadores V"
         assert paso_base in [paso.descripcion for paso in pasos]
 
-    asyncio.run(construir_pagina(monkeypatch, "espacios_subespacios", comprobar))
+    asyncio.run(construir_pagina(monkeypatch, "espacios_subespacios", _comprobar))
 
 
 @pytest.mark.parametrize(("dimension", "ecuacion", "termino"), [
@@ -52,7 +52,7 @@ def test_demostracion_generadores(monkeypatch, vectores, indices_pivote, paso_ba
 ])
 def test_demostracion_restricciones(monkeypatch, dimension, ecuacion, termino):
     """Comprueba soluciones exactas y paridad al convertir a matriz aumentada."""
-    async def comprobar(vista, _cliente):
+    async def _comprobar(vista, _cliente):
         captura = vista.captura
         captura.establecer_dimension_ambiente(dimension)
         captura.selector.set_value("ecuaciones")
@@ -80,4 +80,4 @@ def test_demostracion_restricciones(monkeypatch, dimension, ecuacion, termino):
         await vista.analizar()
         assert vista.ultimo_resultado == resultado
 
-    asyncio.run(construir_pagina(monkeypatch, "espacios_subespacios", comprobar, {"modo": "restricciones"}))
+    asyncio.run(construir_pagina(monkeypatch, "espacios_subespacios", _comprobar, {"modo": "restricciones"}))
