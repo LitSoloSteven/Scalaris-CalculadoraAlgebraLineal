@@ -24,26 +24,39 @@ def _texto_valor(valor) -> str:
     return str(datos)
 
 
-def renderizar_copia_resultado(resultado: dict | Callable[[], dict]) -> None:
+async def _ejecutar_copia(boton, generar, contenido_fijo: str, vigente: Callable[[], bool] | None) -> None:
+    if boton.is_deleted or (vigente is not None and not vigente()):
+        return
+    try:
+        contenido = texto_resultado_copiable(generar()) if generar else contenido_fijo
+        if not contenido:
+            return
+        copiado = await ui.run_javascript(
+            f"(async () => {{ try {{ await navigator.clipboard.writeText({json.dumps(contenido)}); return true; }} catch {{ return false; }} }})()"
+        )
+    except Exception:
+        copiado = False
+    if not boton.is_deleted:
+        notificar(
+            textos.RESULTADO_COPIADO if copiado else textos.RESULTADO_COPIAR_ERROR,
+            type="positive" if copiado else "warning",
+        )
+
+
+def renderizar_copia_resultado(
+    resultado: dict | Callable[[], dict],
+    *,
+    vigente: Callable[[], bool] | None = None,
+) -> None:
     """Monta un botón para datos fijos o generados al copiar y confirma la escritura."""
     generar = resultado if callable(resultado) else None
     contenido_fijo = "" if generar else texto_resultado_copiable(resultado)
     if not generar and (not contenido_fijo or resultado.get("estado") == "ERROR"):
         return
 
-    async def copiar() -> None:
-        """Confirma la escritura antes de anunciar éxito y tolera el cliente desmontado."""
-        if boton.is_deleted:
-            return
-        try:
-            contenido = texto_resultado_copiable(generar()) if generar else contenido_fijo
-            copiado = await ui.run_javascript(
-                f"(async () => {{ try {{ await navigator.clipboard.writeText({json.dumps(contenido)}); return true; }} catch {{ return false; }} }})()")
-        except Exception:
-            copiado = False
-        if not boton.is_deleted:
-            notificar(textos.RESULTADO_COPIADO if copiado else textos.RESULTADO_COPIAR_ERROR,
-                      type="positive" if copiado else "warning")
-
-    boton = ui.button(textos.RESULTADO_COPIAR, icon="content_copy", color=None, on_click=copiar).classes(
-        "boton-discreto").props(f'ripple=false aria-label="{textos.RESULTADO_COPIAR}"')
+    boton = ui.button(
+        textos.RESULTADO_COPIAR,
+        icon="content_copy",
+        color=None,
+        on_click=lambda: _ejecutar_copia(boton, generar, contenido_fijo, vigente),
+    ).classes("boton-discreto").props(f'ripple=false aria-label="{textos.RESULTADO_COPIAR}"')

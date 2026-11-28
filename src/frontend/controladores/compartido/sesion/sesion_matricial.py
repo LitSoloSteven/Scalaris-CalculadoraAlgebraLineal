@@ -21,11 +21,28 @@ _ESTADOS_HISTORIAL = {
     'FACTORIZACION_LU_CALCULADA': (HISTORIAL_FACTORIZACION_LU_CALCULADA, 'texto-acento'),
 }
 
+_NOMBRES_METODOS_INVERSA = {
+    'gauss_jordan': 'Gauss-Jordan',
+    'adjunta': 'Adjunta',
+}
+
 
 def registrar_calculo(historial: list[dict], datos: dict) -> None:
     """Retiene una copia independiente del calculo y los cinco registros recientes."""
     historial.insert(0, {**copy.deepcopy(datos), 'hora': time.strftime('%H:%M')})
     del historial[MAXIMO_CALCULOS_RECIENTES:]
+
+
+def _detalle_inversa(datos: dict) -> str:
+    metodo = datos.get('metodo')
+    if isinstance(metodo, str) and metodo:
+        nombre = _NOMBRES_METODOS_INVERSA.get(metodo, metodo)
+        if datos.get('determinante') is not None:
+            return f"det = {datos['determinante']}. Método: {nombre}"
+        return f"Método: {nombre}"
+    if datos.get('determinante') is not None:
+        return f"det = {datos['determinante']}"
+    return ''
 
 
 def describir_registro(datos: dict) -> dict:
@@ -40,6 +57,8 @@ def describir_registro(datos: dict) -> dict:
             determinante=datos.get('determinante', ''), metodo=nombres.get(datos.get('metodo'), ''))
     elif datos['estado'] == 'FACTORIZACION_LU_CALCULADA':
         detalle = HISTORIAL_FACTORIZACION_LU_DETALLE.format(rango=datos.get('rango', ''))
+    elif datos['estado'] in ('EXITO', 'SINGULAR'):
+        detalle = _detalle_inversa(datos)
     elif 'metodo' in datos:
         detalle = f"Método: {datos['metodo'].replace('-', ' ').title()}"
     elif datos.get('determinante') is not None:

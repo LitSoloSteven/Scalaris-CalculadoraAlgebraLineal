@@ -9,6 +9,18 @@ from src.frontend.controladores.compartido.sesion.actualizacion_cancelable impor
 from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import formatear_expresion
 from src.frontend.nucleo.constantes import ANTIRREBOTE_VISTA_PREVIA_SEGUNDOS
 
+MENSAJE_PREVIA_VACIA = "Escribe f(x) para ver su representación matemática."
+MENSAJE_PREVIA_ERROR = "Revisa la sintaxis de f(x) para ver la fórmula."
+
+
+def crear_previa_matematica() -> "PreviaExpresion":
+    """Crea la vista previa matemática compartida con sus estados de vacío y error."""
+    return PreviaExpresion(
+        solo_matematica=True,
+        mensaje_vacio=MENSAJE_PREVIA_VACIA,
+        mensaje_error=MENSAJE_PREVIA_ERROR,
+    )
+
 
 class PreviaExpresion:
     """Mantiene una región de fórmula independiente del diagnóstico y del gráfico."""

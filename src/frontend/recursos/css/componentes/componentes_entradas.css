@@ -39,9 +39,20 @@
     display: none !important;
 }
 
+.matriz-entrada.q-field--focused .q-field__control,
 .matriz-entrada .q-field--focused .q-field__control {
     outline: 2px solid var(--focus-ring) !important;
     outline-offset: 2px;
+}
+
+.matriz-entrada.q-field--error .q-field__control {
+    box-shadow: var(--elev-inset), 0 0 0 2px var(--error) !important;
+}
+
+.matriz-entrada.q-field--error .q-field__label,
+.matriz-entrada.q-field--error .q-field__bottom,
+.matriz-entrada.q-field--error .q-field__messages {
+    color: var(--error) !important;
 }
 
 .matriz-entrada input:-webkit-autofill,

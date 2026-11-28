@@ -8,7 +8,7 @@ from src.frontend.componentes.aplicacion.controles.selector_opciones import Sele
 from src.frontend.componentes.captura.ecuaciones.limpieza_captura import crear_boton_limpieza
 from src.frontend.componentes.raices.captura.campo_funcion_real import crear_campo_funcion
 from src.frontend.componentes.raices.captura.modos_captura_raices import MODO_BUSQUEDA, MODO_INTERVALO, construir_modos, region_modo
-from src.frontend.componentes.raices.captura.previa_expresion_raices import PreviaExpresion
+from src.frontend.componentes.raices.captura.previa_expresion_raices import crear_previa_matematica
 from src.frontend.controladores.raices.biseccion.captura.captura_criterio import texto_estimacion
 from src.frontend.controladores.raices.biseccion.captura.catalogo_criterios import CRITERIOS
 from src.frontend.controladores.raices.biseccion.captura.metadatos_expresion import sensible_a_unidad
@@ -55,7 +55,7 @@ class CapturaMetodosCerrados:
                 "metodos-raices-requisito text-sm texto-principal"
             )
             self.expresion = crear_campo_funcion(ejemplo=None)
-            self.previa_expresion = PreviaExpresion()
+            self.previa_expresion = crear_previa_matematica()
             self.unidad = estilizar_desplegable(
                 ui.select(
                     {valor: valor.capitalize() for valor in UNIDADES_ANGULARES},

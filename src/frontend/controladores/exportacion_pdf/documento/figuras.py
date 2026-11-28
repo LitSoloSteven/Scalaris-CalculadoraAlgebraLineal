@@ -9,6 +9,28 @@ from src.frontend.controladores.exportacion_pdf.recursos.imagenes import ImagenV
 from src.frontend.controladores.exportacion_pdf.documento.secuencia import registro_secuencia
 
 
+_METODOS_INVERSA_PDF = {'gauss_jordan': 'Gauss-Jordan', 'adjunta': 'Adjunta'}
+
+
+def _metodo_inversa_pdf(herramienta: str, resultado: dict) -> str | None:
+    """Devuelve el nombre legible del método en inversa cuando está disponible."""
+    if herramienta != 'inversa':
+        return None
+    nombre = resultado.get('metodo_nombre')
+    if nombre in ('Gauss-Jordan', 'Adjunta'):
+        return nombre
+    return _METODOS_INVERSA_PDF.get(resultado.get('metodo'))
+
+
+def _sufijo_descripcion(herramienta: str, resultado: dict, estado: str) -> str:
+    """Compone el estado del resultado y el método legible cuando aplica."""
+    sufijo = textos.PDF_DESCRIPCION_ESTADO.format(estado=estado)
+    metodo = _metodo_inversa_pdf(herramienta, resultado)
+    if metodo:
+        sufijo += textos.PDF_DESCRIPCION_METODO.format(metodo=metodo)
+    return sufijo
+
+
 def preparar_figuras(herramienta: str, resultado: dict, capturas: list) -> list[dict]:
     """Asocia PNG con títulos registrados; rechaza claves desconocidas mediante ValueError."""
     estados = textos.PDF_ESTADOS_POR_HERRAMIENTA.get(herramienta, {})
@@ -22,11 +44,11 @@ def preparar_figuras(herramienta: str, resultado: dict, capturas: list) -> list[
         obligatorias = (*obligatorias, 'inversa-comprobaciones')
     if any(clave not in por_clave for clave in obligatorias):
         raise ValueError(textos.PDF_ERROR_IMAGEN)
-    estado = estados[resultado['estado']]
+    sufijo = _sufijo_descripcion(herramienta, resultado, estados[resultado['estado']])
     figuras = []
     for clave, (titulo, descripcion) in registro.items():
         if clave in por_clave:
-            figuras.append({'titulo': titulo, 'descripcion': descripcion + textos.PDF_DESCRIPCION_ESTADO.format(estado=estado),
+            figuras.append({'titulo': titulo, 'descripcion': descripcion + sufijo,
                             'imagen': por_clave[clave]})
     return figuras
 

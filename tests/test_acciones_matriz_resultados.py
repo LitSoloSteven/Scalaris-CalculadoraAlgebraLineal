@@ -46,23 +46,29 @@ def test_inversa_transfiere_a_original_aunque_el_editor_cambie(monkeypatch, sing
     datos = [["1", "2"], ["2", "4"]] if singular else [["2", "0"], ["0", "3"]]
 
     async def comprobar(vista, cliente):
-        """Edita después del cálculo y comprueba los datos de ambas acciones."""
+        """Comprueba los datos de ambas acciones vigentes y su bloqueo tras editar."""
         vista.panel_matriz_cuadrada.cargar_matriz(datos)
         await vista.calcular(ui.button("Calcular"))
         assert vista.ultimo_resultado["estado"] == ("SINGULAR" if singular else "EXITO")
         elementos = list(vista.contenedor_resultados.descendants())
         boton = next(elemento for elemento in elementos
                      if elemento._props.get("data-destino-matriz") == "sistemas")
-        vista.panel_matriz_cuadrada.cargar_matriz([["9"]])
         activar_boton(boton)
         carga = transferencia.consumir_matriz(token_desde_url(destinos[-1]), dimension_maxima=10)
         assert carga.datos == datos
+        especial = None
         if not singular:
             especial = next(elemento for elemento in elementos
                             if isinstance(elemento, ui.button) and elemento.text == "Resolver A·x = b con esta A")
             activar_boton(especial)
             carga = transferencia.consumir_matriz(token_desde_url(destinos[-1]), dimension_maxima=10)
             assert carga.datos == [["1/2", "0"], ["0", "1/3"]]
+        cantidad_previa = len(destinos)
+        vista.panel_matriz_cuadrada.cargar_matriz([["9"]])
+        activar_boton(boton)
+        if especial is not None:
+            activar_boton(especial)
+        assert len(destinos) == cantidad_previa
     asyncio.run(construir_pagina(monkeypatch, "inversa", comprobar))
 
 

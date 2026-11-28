@@ -73,6 +73,7 @@ PDF_REGIONES_SISTEMAS = {
     "sistemas-procedimiento": ("Paso Visible del Procedimiento", "Se presenta únicamente el paso visible del procedimiento, sin recorrer los demás pasos."),
 }
 PDF_DESCRIPCION_ESTADO = " Estado del resultado: {estado}."
+PDF_DESCRIPCION_METODO = " Método: {metodo}."
 PDF_ESTADOS_SISTEMAS = {"SOLUCION_UNICA": "solución única", "SOLUCIONES_INFINITAS": "infinitas soluciones", "SIN_SOLUCION": "sin solución"}
 PDF_ESTADOS_ALGEBRA = {
     "EXITO": "cálculo completado", "SINGULAR": "matriz singular",

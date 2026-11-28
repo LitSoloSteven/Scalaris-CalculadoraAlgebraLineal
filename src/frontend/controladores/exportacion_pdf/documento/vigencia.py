@@ -32,10 +32,13 @@ class EnlacePDF:
 
     def vigente(self, resultado: dict) -> bool:
         """Comprueba identidad, montaje, estado y huella con el criterio del cálculo actual."""
-        contenedor, actual, _, _ = self.estado()
+        contenedor, actual, revision, _ = self.estado()
         if contenedor is None or contenedor.is_deleted:
             return False
         if not resultado or str(resultado.get('estado', 'ERROR')).upper() == 'ERROR':
+            return False
+        revision_resultado = getattr(self.vista, '_revision_resultado', None)
+        if revision_resultado is not None and revision_resultado != revision:
             return False
         return (actual is resultado
                 and getattr(self.vista, '_huella_resultado', None) == calcular_huella(self.entrada()))
