@@ -10,7 +10,7 @@ from src.frontend.controladores.raices.compartido.ejecucion.seleccion_muestra_ra
 )
 from .encuadre import validar_semillas_borrador
 
-_ETIQUETAS = ("Punto inicial x0 del borrador", "Segundo punto x1 del borrador")
+_ETIQUETAS = ("Punto x0 del borrador", "Punto x1 del borrador")
 _INSTRUCCION_NEWTON = "Selecciona un punto de la curva, no el fondo del gráfico, o escribe x0."
 _INSTRUCCION_SECANTE = "Selecciona dos puntos de la curva, no el fondo del gráfico, o escribe x0 y x1."
 _ESTADO_NEWTON = "Escribe x0 o selecciona un punto de la curva."
