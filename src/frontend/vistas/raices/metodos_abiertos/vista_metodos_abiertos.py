@@ -8,7 +8,7 @@ from src.frontend.componentes.captura.ecuaciones.limpieza_captura import crear_b
 from src.frontend.componentes.glosa.panel.panel_ia import PanelIA
 from src.frontend.componentes.raices.captura.campo_funcion_real import crear_campo_funcion
 from src.frontend.componentes.raices.captura.estructura_metodos_raices import montar_estructura_metodos_raices
-from src.frontend.componentes.raices.captura.previa_expresion_raices import PreviaExpresion
+from src.frontend.componentes.raices.captura.previa_expresion_raices import crear_previa_matematica
 from src.frontend.controladores.compartido.sesion.actualizacion_cancelable import cancelar_actualizacion
 from src.frontend.controladores.compartido.sesion.sesion_matricial import actualizar_contexto
 from src.frontend.controladores.raices.metodos_abiertos import LONGITUD_MAXIMA_NUMERICA, resolver_captura
@@ -81,11 +81,7 @@ class VistaMetodosAbiertos:
             "newton", self._cambio_metodo, "Método de resolución",
         ).classes("metodos-abiertos-metodo")
         self.expresion = crear_campo_funcion(valor="", ejemplo=None)
-        self.previa_formula = PreviaExpresion(
-            solo_matematica=True,
-            mensaje_vacio="Escribe f(x) para ver su representación matemática.",
-            mensaje_error="Revisa la sintaxis de f(x) para ver la fórmula.",
-        )
+        self.previa_formula = crear_previa_matematica()
         _construir_campos(self)
         _construir_acciones(self)
 
