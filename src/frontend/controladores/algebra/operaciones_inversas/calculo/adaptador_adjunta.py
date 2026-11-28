@@ -122,7 +122,7 @@ def adaptar_traza_adjunta(
         cantidad = len(grupo["indices_pasos"])
         grupo["resumen"] = "1 paso" if cantidad == 1 else f"{cantidad} pasos"
 
-    mapa_cofactores = {(item["fila"], item["columna"]): item for item in detalles_adaptados}
+    mapa_cofactores = {(detalle["fila"], detalle["columna"]): detalle for detalle in detalles_adaptados}
     pasos = [
         _adaptar_paso_adjunta(paso, posiciones[posicion], incluir_latex, mapa_cofactores)
         for posicion, paso in enumerate(traza)
