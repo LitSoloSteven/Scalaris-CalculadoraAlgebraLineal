@@ -6,9 +6,13 @@ from src.frontend.componentes.aplicacion.base.sonido import notificar
 from src.frontend.componentes.resultados.acciones.avisos_resultado import renderizar_aviso_resultado
 
 from src.backend.constantes import DIMENSION_MAXIMA_SISTEMAS
-from src.frontend.controladores.algebra.operaciones_inversas.calculo.metodos import METODO_ADJUNTA
+from src.frontend.controladores.algebra.operaciones_inversas.calculo.metodos import (
+    METODO_ADJUNTA,
+    NOMBRES_METODOS_INVERSA,
+)
 from src.frontend.controladores.algebra.operaciones_inversas.contexto.presentacion import preparar_opciones_inversa
 from src.backend.utilidades.formato.formateadores import formatear_fraccion_texto
+from src.frontend.componentes.reproductor_pasos.formato.cuerpos import renderizar_latex
 from src.frontend.componentes.reproductor_pasos.formato.html_tablas import html_tabla_matriz
 from src.frontend.componentes.resultados.analisis.desarrollo_comprobacion import mostrar_desarrollo
 from src.frontend.componentes.resultados.acciones.acciones_matriz import renderizar_acciones_matriz
@@ -39,15 +43,15 @@ def renderizar_resultado_singular(vista, resultado: dict, dimension: int) -> Non
         renderizar_aviso_resultado('Matriz singular: no tiene inversa', 'warning',
                                   'items-center gap-2 px-4 py-2 distintivo-error mb-4 w-fit')
         with ui.row().classes('panel-tarjeta px-4 py-2 fuente-pequena items-center gap-4 flex-wrap mb-6 w-full'):
-            ui.label(f"{dimension} × {dimension}").classes('font-bold texto-principal')
-            ui.label(resultado.get('metodo_nombre', 'Gauss-Jordan')).classes('texto-principal')
-            ui.label('det(A) = 0').classes('font-semibold texto-principal')
+            ui.label(f"{dimension} × {dimension}").classes('font-bold texto-principal inversa-dato')
+            ui.label(resultado.get('metodo_nombre', 'Gauss-Jordan')).classes('texto-principal inversa-dato')
+            ui.label('det(A) = 0').classes('font-semibold texto-principal inversa-dato')
             total_pasos = resultado.get('estadisticas', {}).get('total')
             if total_pasos:
-                ui.label(f"{total_pasos} pasos").classes('texto-secundario')
+                ui.label(f"{total_pasos} pasos").classes('texto-secundario inversa-dato')
             tiempo = resultado.get('tiempo_transcurrido_segundos')
             if tiempo is not None:
-                ui.label(f"calculado en {tiempo:.2f} s").classes('texto-secundario')
+                ui.label(f"calculado en {tiempo:.2f} s").classes('texto-secundario inversa-dato')
 
     if resultado.get('metodo') == METODO_ADJUNTA:
         renderizar_singular_adjunta(resultado, dimension)
@@ -59,11 +63,12 @@ def renderizar_resultado_singular(vista, resultado: dict, dimension: int) -> Non
 
     if resultado.get('pasos'):
         vista._renderizar_seccion_pasos(resultado)
-    _renderizar_comprobaciones(resultado, dimension)
+    if resultado.get('comprobaciones'):
+        _renderizar_comprobaciones(resultado, dimension)
 
 
 def _renderizar_singular_gauss_jordan(resultado: dict, dimension: int) -> None:
-    with ui.column().classes('panel-tarjeta p-6 w-full mb-6 gap-3').props('data-pdf-captura=inversa-resultado'):
+    with ui.column().classes('panel-tarjeta p-6 w-full min-w-0 mb-6 gap-3').props('data-pdf-captura=inversa-resultado'):
         ui.label('Matriz Singular (det = 0)').classes('text-lg font-bold texto-principal')
         ui.label(
             'Una matriz cuadrada tiene inversa si y solo si det(A) ≠ 0. '
@@ -72,9 +77,7 @@ def _renderizar_singular_gauss_jordan(resultado: dict, dimension: int) -> None:
 
         ui.label('Matriz evaluada A:').classes('text-sm font-semibold texto-principal mt-2')
         if preparar_opciones_inversa(dimension)['mostrar_latex'] and resultado.get('matriz_a_latex'):
-            ui.html(
-                f'<div class="matematicas-desplazamiento matematicas-etiqueta text-base">$$ A = {resultado["matriz_a_latex"]} $$</div>'
-            )
+            renderizar_latex(f"A = {resultado['matriz_a_latex']}", componer=False)
         elif resultado.get('matriz_a'):
             ui.html(html_tabla_matriz(resultado['matriz_a']))
 
@@ -91,12 +94,12 @@ def renderizar_resultado_exitoso(vista, resultado: dict, dimension: int, es_vige
         renderizar_aviso_resultado('Matriz invertible', 'check_circle',
                                   'items-center gap-2 px-4 py-2 distintivo-exito mb-4 w-fit')
         with ui.row().classes('panel-tarjeta px-4 py-2 fuente-pequena items-center gap-4 flex-wrap mb-6 w-full'):
-            ui.label(f"{dimension} × {dimension}").classes('font-bold texto-principal')
-            ui.label(resultado.get('metodo_nombre', 'Gauss-Jordan')).classes('texto-principal')
-            ui.label(f"det(A) = {resultado['determinante_texto']} ≠ 0").classes('font-semibold texto-principal')
-            ui.label(f"{estadisticas.get('total', 0)} pasos").classes('texto-secundario')
-            ui.label(detalle_metodo).classes('texto-secundario')
-            ui.label(f"calculado en {resultado['tiempo_transcurrido_segundos']:.2f} s").classes('texto-secundario')
+            ui.label(f"{dimension} × {dimension}").classes('font-bold texto-principal inversa-dato')
+            ui.label(resultado.get('metodo_nombre', 'Gauss-Jordan')).classes('texto-principal inversa-dato')
+            ui.label(f"det(A) = {resultado['determinante_texto']} ≠ 0").classes('font-semibold texto-principal inversa-dato')
+            ui.label(f"{estadisticas.get('total', 0)} pasos").classes('texto-secundario inversa-dato')
+            ui.label(detalle_metodo).classes('texto-secundario inversa-dato')
+            ui.label(f"calculado en {resultado['tiempo_transcurrido_segundos']:.2f} s").classes('texto-secundario inversa-dato')
 
     if getattr(vista, 'panel_ia', None):
         vista.panel_ia.renderizar_sugerencias_en_linea()
@@ -109,18 +112,14 @@ def renderizar_resultado_exitoso(vista, resultado: dict, dimension: int, es_vige
 
 def _renderizar_tarjeta_matriz(resultado: dict, dimension: int, es_vigente=None) -> None:
     """Dibuja la tarjeta con la representacion de A y A^-1 y botones de accion."""
-    with ui.column().classes('panel-tarjeta p-6 w-full mb-6').props('data-pdf-captura=inversa-resultado'):
+    with ui.column().classes('panel-tarjeta p-6 w-full min-w-0 mb-6').props('data-pdf-captura=inversa-resultado'):
         ui.label('Resultado: A⁻¹').classes('text-lg font-bold texto-principal mb-4')
 
         if preparar_opciones_inversa(dimension)['mostrar_latex']:
             with ui.row().classes('items-center justify-center gap-6 flex-wrap w-full my-4'):
-                ui.html(
-                    f'<div class="matematicas-desplazamiento matematicas-etiqueta text-base">$$ A = {resultado["matriz_a_latex"]} $$</div>'
-                )
+                renderizar_latex(f"A = {resultado['matriz_a_latex']}", componer=False)
                 ui.icon('arrow_forward', size='md').classes('texto-secundario')
-                ui.html(
-                    f'<div class="matematicas-desplazamiento matematicas-etiqueta text-base">$$ A^{{-1}} = {resultado["inversa_latex"]} $$</div>'
-                )
+                renderizar_latex(f"A^{{-1}} = {resultado['inversa_latex']}", componer=False)
         else:
             _renderizar_matrices_tabulares(resultado)
 
@@ -188,7 +187,7 @@ def _renderizar_comprobaciones(resultado: dict, dimension: int) -> None:
                 texto_distintivo = 'Correcto' if comprobacion['coincide'] else 'Incorrecto'
                 ui.badge(texto_distintivo, color=None).classes(clase_distintivo)
             if comprobacion.get('detalle_latex'):
-                ui.html(f'<div class="matematicas-desplazamiento matematicas-etiqueta text-sm my-1">$$ {comprobacion["detalle_latex"]} $$</div>')
+                renderizar_latex(comprobacion['detalle_latex'], componer=False)
             mostrar_desarrollo(comprobacion.get('traza', []))
         if not preparar_opciones_inversa(dimension)['mostrar_latex']:
             ui.label('Verificado con aritmética exacta (fracciones).').classes(
@@ -210,6 +209,25 @@ def _renderizar_interpretacion(resultado: dict) -> None:
             'A⁻¹ cumple A·A⁻¹ = A⁻¹·A = I. Existe solo si det(A) ≠ 0. '
             'Todos los valores son exactos (fracciones). (Aᵀ)⁻¹ = (A⁻¹)ᵀ.' + texto_extra
         ).classes('texto-secundario text-sm p-3')
+
+
+def _entrada_documental_inversa(proveedor_entrada) -> dict:
+    """Traduce la captura canónica de inversa a etiquetas legibles para el PDF."""
+    captura = proveedor_entrada()
+    if 'celdas' not in captura:
+        return captura
+    metodo = captura.get('metodo')
+    dimension = captura.get('dimension')
+    etiqueta_dimension = (
+        f'{dimension}×{dimension}'
+        if isinstance(dimension, int) and not isinstance(dimension, bool) and dimension > 0
+        else str(dimension or '')
+    )
+    return {
+        'metodo': NOMBRES_METODOS_INVERSA.get(metodo, str(metodo or '')),
+        'dimension': etiqueta_dimension,
+        'matriz_a': captura['celdas'],
+    }
 
 
 def renderizar_resultado_inversa(vista, resultado: dict, datos_capturados: list[list[str]]):
@@ -241,5 +259,10 @@ def renderizar_resultado_inversa(vista, resultado: dict, datos_capturados: list[
                 if hasattr(vista, 'obtener_captura_canonica')
                 else (lambda: {'datos': vista.panel_matriz_cuadrada.obtener_datos_matriz()})
             )
-            enlace = EnlacePDF(vista, proveedor_entrada, identificador_raiz(vista.contenedor_resultados))
+            enlace = EnlacePDF(
+                vista,
+                proveedor_entrada,
+                identificador_raiz(vista.contenedor_resultados),
+                leer_entrada_documental=lambda: _entrada_documental_inversa(proveedor_entrada),
+            )
             completar_exportacion(vista, 'inversa', resultado, enlace)

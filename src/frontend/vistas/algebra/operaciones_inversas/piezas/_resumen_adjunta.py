@@ -43,11 +43,11 @@ def _renderizar_nota_adjunta(resultado: dict) -> None:
         det_texto = resultado.get("determinante_texto") or ""
         ui.label(
             f"Inversa exacta: A⁻¹ = (1 / det(A)) · adj(A), con det(A) = {det_texto}."
-        ).classes("texto-secundario fuente-pequena")
+        ).classes("texto-secundario fuente-pequena inversa-dato")
         return
     ui.label(
         "Como det(A) = 0, no se divide entre el determinante y A⁻¹ no existe."
-    ).classes("texto-secundario fuente-pequena")
+    ).classes("texto-secundario fuente-pequena inversa-dato")
 
 
 def renderizar_resumen_matrices_adjunta(resultado: dict, dimension: int) -> None:
@@ -60,7 +60,7 @@ def renderizar_resumen_matrices_adjunta(resultado: dict, dimension: int) -> None
         ui.expansion("Menores, cofactores y matriz adjunta", icon="grid_view", value=dimension <= 4)
         .classes("w-full mt-4 panel-tarjeta")
         .props('header-class="font-bold texto-principal text-sm"'),
-        ui.column().classes("w-full gap-4 p-3"),
+        ui.column().classes("w-full min-w-0 gap-4 p-3"),
     ):
         if dimension == 1:
             ui.label(
@@ -80,7 +80,7 @@ def renderizar_resumen_matrices_adjunta(resultado: dict, dimension: int) -> None
 def renderizar_singular_adjunta(resultado: dict, dimension: int) -> None:
     """Presenta el diagnóstico de singularidad por adjunta conservando matrices intermedias."""
     mostrar_latex = preparar_opciones_inversa(dimension)["mostrar_latex"]
-    with ui.column().classes("panel-tarjeta p-6 w-full mb-6 gap-3").props("data-pdf-captura=inversa-resultado"):
+    with ui.column().classes("panel-tarjeta p-6 w-full min-w-0 mb-6 gap-3").props("data-pdf-captura=inversa-resultado"):
         ui.label("Matriz singular (det(A) = 0)").classes("text-lg font-bold texto-principal")
         ui.label(
             "Como det(A) = 0, no es posible dividir entre el determinante y A⁻¹ no existe (inversa ausente). "
@@ -121,4 +121,4 @@ def renderizar_recuperacion_limite_adjunta(vista: Any, resultado: dict) -> None:
                 "Cambiar a Gauss-Jordan",
                 on_click=lambda: vista.seleccionar_metodo(METODO_GAUSS_JORDAN),
                 color=None,
-            ).classes("boton-principal w-fit px-4").props("ripple=false")
+            ).classes("boton-principal w-fit min-h-[44px] px-4").props("ripple=false")

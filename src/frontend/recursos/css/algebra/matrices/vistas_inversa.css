@@ -82,3 +82,34 @@
 .inversa-progreso.q-linear-progress {
     color: var(--accent) !important;
 }
+
+.inversa-dato {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+#inversa-resultados .inversa-desplazamiento {
+    width: 100%;
+    overscroll-behavior-x: contain;
+}
+
+#inversa-resultados .q-expansion-item,
+#inversa-resultados .q-expansion-item__container,
+#inversa-resultados .q-expansion-item__content,
+#inversa-resultados .reproductor-cuerpo {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#inversa-resultados .reproductor-cuerpo {
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+#inversa-resultados .matematicas-desplazamiento:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-input);
+}
