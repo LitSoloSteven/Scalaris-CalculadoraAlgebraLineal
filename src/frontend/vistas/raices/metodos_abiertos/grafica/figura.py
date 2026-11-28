@@ -7,6 +7,7 @@ from src.frontend.componentes.raices.graficos.colores_figuras import aplicar_col
 from src.frontend.componentes.raices.graficos.figura_funcion_real import crear_figura_previa
 from src.frontend.presentacion.tema import COLOR_SOLUCION, PALETA_GRAFICOS
 from .coordenadas import numero_finito
+from .encuadre import rango_ventana_abscisas
 from .figura_base import crear_figura_vacia
 from .puntos_iniciales import agregar_puntos_iniciales
 
@@ -30,9 +31,30 @@ def crear_figura_metodos_abiertos(
     figura = crear_figura_previa(respuesta) if respuesta else crear_figura_vacia()
     if resultado:
         _dibujar_resultado(figura, resultado, paso, mostrar_raiz)
+    _aplicar_identidad_curva(figura, respuesta, vista.get("identidad"))
+    _agregar_borrador(figura, vista.get("puntos_borrador"))
     _aplicar_encuadre_figura(figura, resultado, paso, vista)
     aplicar_colores_figura(figura, "papel")
     return figura
+
+
+def _aplicar_identidad_curva(figura, respuesta: dict | None, identidad: str | None) -> None:
+    if respuesta is None or not figura.data or identidad is None:
+        return
+    curva = figura.data[0]
+    curva.update(hoverinfo="none", customdata=[identidad] * len(curva.x))
+    figura.update_layout(hovermode="closest")
+
+
+def _agregar_borrador(figura, puntos) -> None:
+    if not puntos:
+        return
+    etiquetas = tuple(_etiqueta_x(indice) for indice in range(len(puntos)))
+    figura.add_trace(go.Scatter(
+        x=list(puntos), y=[0] * len(puntos), text=etiquetas,
+        name="Puntos del borrador", mode="markers+text", textposition="top center",
+        hoverinfo="skip", marker=dict(color=PALETA_GRAFICOS[1], size=12, symbol="diamond"),
+    ))
 
 
 def _aplicar_encuadre_figura(figura, resultado: dict | None, paso, vista: dict) -> None:
@@ -198,13 +220,7 @@ def _rango_abscisas(resultado: dict, paso) -> tuple[float, float] | None:
     raiz = numero_finito(resultado.get("raiz"))
     if raiz is not None:
         puntos.append(raiz)
-    puntos = [abscisa for abscisa in puntos if abscisa is not None]
-    if not puntos:
-        return None
-    minimo, maximo = min(puntos), max(puntos)
-    escala = max(abs(minimo), abs(maximo))
-    margen = max((maximo - minimo) * 0.3, min(0.5, escala * 0.04), 0.05)
-    return minimo - margen, maximo + margen
+    return rango_ventana_abscisas(puntos)
 
 
 def _abscisas_relevantes(resultado: dict, paso) -> list[float]:
