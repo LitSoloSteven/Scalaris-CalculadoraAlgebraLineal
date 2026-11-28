@@ -1,23 +1,26 @@
 """Composición de la captura, la gráfica previa y la solución de raíces."""
 from nicegui import ui
 
-from src.frontend.componentes.aplicacion.base.simbolos import habilitar_simbolos
 from src.frontend.componentes.aplicacion.controles.estructura_aplicacion import crear_estructura_aplicacion
 from src.frontend.componentes.aplicacion.controles.selector_opciones import SelectorOpciones
-from src.frontend.componentes.captura.ecuaciones.limpieza_captura import crear_boton_limpieza
 from src.frontend.componentes.glosa.panel.panel_ia import PanelIA
 from src.frontend.componentes.raices.captura.campo_funcion_real import crear_campo_funcion
 from src.frontend.componentes.raices.captura.estructura_metodos_raices import montar_estructura_metodos_raices
 from src.frontend.componentes.raices.captura.previa_expresion_raices import crear_previa_matematica
-from src.frontend.controladores.compartido.sesion.actualizacion_cancelable import cancelar_actualizacion
 from src.frontend.controladores.compartido.sesion.sesion_matricial import actualizar_contexto
-from src.frontend.controladores.raices.metodos_abiertos import LONGITUD_MAXIMA_NUMERICA, resolver_captura
+from src.frontend.controladores.raices.metodos_abiertos import resolver_captura
 from src.frontend.navegacion import ruta_de
-from src.frontend.vistas.raices.metodos_abiertos.grafica.figura import (
-    crear_figura_metodos_abiertos,
-    rango_ventana_resultado,
-)
+from src.frontend.vistas.raices.metodos_abiertos.grafica.figura import rango_ventana_resultado
+from src.frontend.vistas.raices.metodos_abiertos.grafica.seleccion_grafico import SeleccionGraficoAbiertos
 from src.frontend.vistas.raices.metodos_abiertos.grafica.vista_previa import PanelVistaPrevia
+from src.frontend.vistas.raices.metodos_abiertos.piezas_captura import (
+    actualizar_figura_vista,
+    construir_acciones,
+    construir_campos,
+    limpiar_captura_vista,
+    restaurar_captura_vista,
+    vincular_ciclo_vida,
+)
 from src.frontend.vistas.raices.metodos_abiertos.salida.contexto import construir_contexto, construir_senales
 from src.frontend.vistas.raices.metodos_abiertos.salida.salida import SalidaMetodosAbiertos
 
@@ -30,7 +33,7 @@ class VistaMetodosAbiertos:
 
     def __init__(self):
         self.salida = SalidaMetodosAbiertos(self._actualizar_figura, self)
-        self.previa = self.previa_formula = self.grafica = None
+        self.previa = self.previa_formula = self.grafica = self.seleccion_grafico = None
         self.resultados = self.contenedor_reproductor = self.panel_ia = None
         self._restaurando = self._cerrada = False
 
@@ -58,9 +61,7 @@ class VistaMetodosAbiertos:
         """Monta la página, Glosa y conecta sus controles de entrada."""
         self.panel_ia = PanelIA(self)
         crear_estructura_aplicacion(
-            self,
-            ruta_activa=ruta_de("metodos_abiertos"),
-            al_alternar_ia=self.panel_ia.alternar,
+            self, ruta_activa=ruta_de("metodos_abiertos"), al_alternar_ia=self.panel_ia.alternar,
         )
         regiones = montar_estructura_metodos_raices(
             "Métodos abiertos",
@@ -70,7 +71,7 @@ class VistaMetodosAbiertos:
         )
         self.resultados, self.contenedor_reproductor = regiones.resultados, regiones.procedimiento
         self._conectar_eventos()
-        _vincular_ciclo_vida(self)
+        vincular_ciclo_vida(self)
         self.panel_ia.construir()
         self.previa.programar()
 
@@ -82,13 +83,20 @@ class VistaMetodosAbiertos:
         ).classes("metodos-abiertos-metodo")
         self.expresion = crear_campo_funcion(valor="", ejemplo=None)
         self.previa_formula = crear_previa_matematica()
-        _construir_campos(self)
-        _construir_acciones(self)
+        construir_campos(self)
+        construir_acciones(self)
 
     def _construir_grafica(self) -> None:
-        self.previa = PanelVistaPrevia(lambda: self.expresion.value, self._actualizar_figura_previa)
+        self.previa = PanelVistaPrevia(
+            lambda: self.expresion.value,
+            self._actualizar_figura_previa,
+            lambda: (self.metodo.value, self.x0.value, self.x1.value),
+        )
         self.previa.construir()
         self.grafica = self.previa.grafica
+        self.seleccion_grafico = SeleccionGraficoAbiertos(self)
+        self.seleccion_grafico.construir()
+        self.previa.vincular_seleccion(self.seleccion_grafico.cancelar)
 
     def _conectar_eventos(self) -> None:
         self.x1.set_visibility(False)
@@ -99,6 +107,8 @@ class VistaMetodosAbiertos:
 
     def _cambio_metodo(self, _evento) -> None:
         self.x1.set_visibility(self.metodo.value == "secante")
+        if self.previa is not None:
+            self.previa.cancelar_seleccion()
         if self._restaurando:
             return
         if self.previa_formula is not None:
@@ -119,6 +129,8 @@ class VistaMetodosAbiertos:
     def _editar_expresion(self, _) -> None:
         if self._restaurando:
             return
+        if self.previa is not None:
+            self.previa.cancelar_seleccion()
         self.invalidar_resultado()
         if self.previa_formula is not None:
             self.previa_formula.programar(self.expresion.value or "")
@@ -126,8 +138,23 @@ class VistaMetodosAbiertos:
             self.previa.reiniciar_encuadre()
             self.previa.programar()
 
+    def aplicar_semillas(self, valores: tuple[float, ...]) -> None:
+        """Copia las semillas confirmadas desde el borrador sin iniciar el cálculo."""
+        self._restaurando = True
+        try:
+            self.x0.set_value(str(valores[0]))
+            if len(valores) > 1:
+                self.x1.set_value(str(valores[1]))
+            self.invalidar_resultado()
+        finally:
+            self._restaurando = False
+        if not self.x0.is_deleted:
+            self.x0.run_method("focus")
+
     def calcular(self) -> None:
         """Resuelve la captura vigente y presenta los valores calculados."""
+        if self.previa is not None:
+            self.previa.cancelar_seleccion()
         self.invalidar_resultado()
         datos = resolver_captura(self._captura_actual())
         self.salida.mostrar(datos, self.resultados, self.contenedor_reproductor)
@@ -145,39 +172,14 @@ class VistaMetodosAbiertos:
         }
 
     def _actualizar_figura(self, fila: dict | None) -> None:
-        if self.grafica is None or self.grafica.is_deleted:
-            return
-        opciones = (
-            {"rango_camara": self.previa.rango_camara, "identidad": self.previa.identidad,
-             "revision_vista": self.previa.revision_vista}
-            if self.previa is not None else None
-        )
-        figura = crear_figura_metodos_abiertos(
-            self.previa.respuesta if self.previa is not None else None,
-            self.ultimo_resultado, fila, opciones_vista=opciones,
-        )
-        self.grafica.update_figure(figura)
+        actualizar_figura_vista(self, fila)
 
     def _actualizar_figura_previa(self) -> None:
         self._actualizar_figura(self.fila_activa)
 
     def restaurar_captura(self, captura: dict) -> None:
         """Restaura un ejercicio en los campos sin ejecutar el cálculo."""
-        self._restaurando = True
-        try:
-            metodo = captura.get("metodo")
-            if metodo in ("newton", "secante"):
-                self.metodo.set_value(metodo)
-            _asignar_campos_restaurados(self, captura)
-            self.x1.set_visibility(self.metodo.value == "secante")
-            self.invalidar_resultado()
-            if self.previa_formula is not None:
-                self.previa_formula.refrescar(self.expresion.value or "")
-            if self.previa is not None:
-                self.previa.reiniciar_encuadre()
-                self.previa.programar()
-        finally:
-            self._restaurando = False
+        restaurar_captura_vista(self, captura)
 
     def esta_completamente_vacio(self) -> bool:
         """Indica si la función o los puntos iniciales deben conservarse al limpiar."""
@@ -185,21 +187,7 @@ class VistaMetodosAbiertos:
 
     def limpiar_todo(self) -> None:
         """Restablece la captura, el resultado y las marcas de la gráfica."""
-        self._restaurando = True
-        try:
-            self.metodo.set_value("newton")
-            for campo, valor in ((self.expresion, ""), (self.x0, ""), (self.x1, ""),
-                                 (self.tolerancia, _TOLERANCIA_POR_DEFECTO), (self.limite, _LIMITE_POR_DEFECTO)):
-                campo.set_value(valor)
-            self.x1.set_visibility(False)
-            self.invalidar_resultado()
-            if self.previa_formula is not None:
-                self.previa_formula.refrescar("")
-            if self.previa is not None:
-                self.previa.reiniciar_encuadre()
-                self.previa.programar()
-        finally:
-            self._restaurando = False
+        limpiar_captura_vista(self, _TOLERANCIA_POR_DEFECTO, _LIMITE_POR_DEFECTO)
 
     def limpiar(self) -> None:
         """Conserva el nombre esperado por el control compartido de limpieza."""
@@ -212,70 +200,3 @@ class VistaMetodosAbiertos:
     def obtener_senales_ia(self):
         """Emite señales de método, estado y diagnósticos para sugerencias de Glosa."""
         return construir_senales(self)
-
-
-def _asignar_campos_restaurados(vista: VistaMetodosAbiertos, captura: dict) -> None:
-    mapa = (
-        ("expresion", vista.expresion),
-        ("x0", vista.x0),
-        ("x1", vista.x1),
-        ("tolerancia", vista.tolerancia),
-        ("limite_iteraciones", vista.limite),
-    )
-    for clave, campo in mapa:
-        if clave in captura and captura[clave] is not None:
-            campo.set_value(str(captura[clave]))
-
-
-def _construir_campos(vista: VistaMetodosAbiertos) -> None:
-    with ui.row().classes("metodos-raices-campos w-full"):
-        vista.x0 = _crear_campo_numerico("Punto inicial x0", "")
-        vista.x1 = _crear_campo_numerico("Segundo punto x1", "")
-        vista.tolerancia = _crear_campo_numerico("Tolerancia ε", _TOLERANCIA_POR_DEFECTO)
-        vista.limite = _crear_campo_numerico("Máximo de iteraciones", _LIMITE_POR_DEFECTO, "entero")
-
-
-def _construir_acciones(vista: VistaMetodosAbiertos) -> None:
-    with ui.row().classes("metodos-raices-acciones w-full flex-wrap items-center"):
-        ui.button("Calcular raíz", on_click=vista.calcular).classes(
-            "boton-principal metodos-raices-calcular").props("ripple=false")
-        vista.limpieza = crear_boton_limpieza(
-            vista, lambda: not vista.resultados.is_deleted,
-            lambda: [vista.expresion, vista.x0, vista.x1, vista.tolerancia, vista.limite],
-            campo_foco=vista.expresion,
-        )
-        vista.limpieza.boton.classes(remove="flex-1 py-3", add="metodos-raices-limpieza")
-
-
-def _vincular_ciclo_vida(vista: VistaMetodosAbiertos) -> None:
-    def _cerrar() -> None:
-        vista._cerrada = True
-        if vista.previa_formula is not None:
-            vista.previa_formula.cerrar()
-        if vista.panel_ia is not None:
-            cancelar_actualizacion(getattr(vista.panel_ia, "_tarea_actualizacion", None))
-            vista.panel_ia.foco_explicacion = None
-            vista.panel_ia.contexto_adjuntado = ""
-
-    def _reabrir() -> None:
-        if not vista._cerrada or vista.resultados is None or vista.resultados.is_deleted:
-            return
-        vista._cerrada = False
-        if vista.previa_formula is not None:
-            vista.previa_formula.reabrir(vista.expresion.value or "")
-        if vista.panel_ia is not None:
-            vista.panel_ia.limpiar_foco_explicacion()
-            vista.panel_ia.limpiar_contexto()
-            vista.panel_ia.programar_actualizacion_contexto()
-
-    cliente = ui.context.client
-    cliente.on_disconnect(_cerrar)
-    cliente.on_delete(_cerrar)
-    cliente.on_connect(_reabrir)
-
-
-def _crear_campo_numerico(etiqueta: str, valor: str, perfil: str = "real"):
-    campo = ui.input(etiqueta, value=valor).props(
-        f"maxlength={LONGITUD_MAXIMA_NUMERICA} autocomplete=off").classes("matriz-entrada min-w-0 flex-1")
-    habilitar_simbolos(campo, perfil)
-    return campo
