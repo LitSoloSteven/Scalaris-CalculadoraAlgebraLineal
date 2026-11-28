@@ -5,6 +5,7 @@ import json
 import logging
 import time
 from decimal import Decimal
+from fractions import Fraction
 from typing import Any, TypedDict
 
 from src.backend.constantes import (
@@ -12,6 +13,8 @@ from src.backend.constantes import (
     DIMENSION_MAXIMA_INVERSA,
     ERROR,
     EXITO,
+    LONGITUD_MAXIMA_CADENA_NUMERO,
+    MENSAJE_NUMERO_DEMASIADO_LARGO,
     SINGULAR,
 )
 from src.backend.modelos.matriz import Matriz
@@ -47,6 +50,7 @@ NOMBRES_METODOS_INVERSA = {METODO_GAUSS_JORDAN: "Gauss-Jordan", METODO_ADJUNTA: 
 CODIGO_METODO_DESCONOCIDO = "METODO_DESCONOCIDO"
 CODIGO_CAPTURA_INVALIDA = "CAPTURA_INVALIDA"
 CODIGO_ERROR_INTERNO = "ERROR_INTERNO"
+_LIMITE_COMPONENTE_RACIONAL = 10**LONGITUD_MAXIMA_CADENA_NUMERO
 
 
 class CapturaInversa(TypedDict):
@@ -57,23 +61,48 @@ class CapturaInversa(TypedDict):
     metodo: Any
 
 
+def _decimal_a_texto(valor: Decimal) -> str:
+    signo, digitos, exponente = valor.as_tuple()
+    if exponente >= 0:
+        longitud = 1 if valor.is_zero() else len(digitos) + exponente
+    else:
+        longitud = max(len(digitos) + 1, 2 - exponente)
+    if signo + longitud > LONGITUD_MAXIMA_CADENA_NUMERO:
+        raise ValueError(MENSAJE_NUMERO_DEMASIADO_LARGO)
+    return format(valor, "f")
+
+
 def _normalizar_celda_texto(valor: Any) -> str:
     if valor is None:
         return ""
     if isinstance(valor, str):
         return valor
     if isinstance(valor, Decimal) and valor.is_finite():
-        return format(valor, "f")
+        return _decimal_a_texto(valor)
+    if isinstance(valor, (int, Fraction)) and (
+        not -_LIMITE_COMPONENTE_RACIONAL < valor.numerator < _LIMITE_COMPONENTE_RACIONAL
+        or valor.denominator >= _LIMITE_COMPONENTE_RACIONAL
+    ):
+        raise ValueError(MENSAJE_NUMERO_DEMASIADO_LARGO)
     return str(valor)
 
 
-def _normalizar_celdas(celdas: Any) -> Any:
-    if not isinstance(celdas, (list, tuple)):
-        return celdas
-    return [
-        [_normalizar_celda_texto(celda) for celda in fila] if isinstance(fila, (list, tuple)) else fila
-        for fila in celdas
-    ]
+def _normalizar_celdas(celdas: Any) -> tuple[Any, list[int] | None]:
+    if not isinstance(celdas, (list, tuple)) or len(celdas) > DIMENSION_MAXIMA_INVERSA:
+        return celdas, None
+    matriz = []
+    for indice_fila, fila in enumerate(celdas):
+        if not isinstance(fila, (list, tuple)) or len(fila) > DIMENSION_MAXIMA_INVERSA:
+            matriz.append(fila)
+            continue
+        textos = []
+        for indice_columna, celda in enumerate(fila):
+            try:
+                textos.append(_normalizar_celda_texto(celda))
+            except (ValueError, OverflowError):
+                return celdas, [indice_fila, indice_columna]
+        matriz.append(textos)
+    return matriz, None
 
 
 def _normalizar_metodo_captura(metodo: Any) -> Any:
@@ -86,9 +115,18 @@ def _normalizar_metodo_captura(metodo: Any) -> Any:
     return metodo
 
 
+def _preparar_captura_inversa(
+    dimension: Any, celdas: Any, metodo: Any,
+) -> tuple[CapturaInversa, list[int] | None]:
+    datos, coordenada = _normalizar_celdas(celdas)
+    captura: CapturaInversa = {"dimension": dimension, "celdas": datos, "metodo": _normalizar_metodo_captura(metodo)}
+    return captura, coordenada
+
+
 def construir_captura_inversa(dimension: Any, celdas: Any, metodo: Any = None) -> CapturaInversa:
-    """Construye una captura canónica independiente preservando decimales como texto."""
-    return {"dimension": dimension, "celdas": _normalizar_celdas(celdas), "metodo": _normalizar_metodo_captura(metodo)}
+    """Construye la captura con texto exacto o conserva las celdas originales si exceden el límite."""
+    captura, _ = _preparar_captura_inversa(dimension, celdas, metodo)
+    return captura
 
 
 def validar_metodo_inversa(metodo: Any = None) -> tuple[str | None, str | None]:
@@ -116,9 +154,10 @@ def _enriquecer_respuesta(
     base: dict[str, Any], metodo: Any, codigo: str, captura: CapturaInversa, limites: dict[str, Any]
 ) -> dict[str, Any]:
     respuesta = dict(base)
+    nombre_metodo = "Desconocido" if codigo == CODIGO_METODO_DESCONOCIDO else NOMBRES_METODOS_INVERSA[metodo]
     respuesta.update({
         "metodo": metodo,
-        "metodo_nombre": NOMBRES_METODOS_INVERSA.get(metodo, "Desconocido"),
+        "metodo_nombre": nombre_metodo,
         "codigo": codigo,
         "captura": captura,
         "limites": limites,
@@ -183,13 +222,21 @@ def _procesar_adjunta(matriz_a: Matriz, captura: CapturaInversa) -> dict[str, An
 
 def procesar_captura_inversa(dimension: Any, celdas: Any, metodo: Any = None) -> dict[str, Any]:
     """Valida captura y método, despacha al motor elegido y conserva la entrada."""
-    captura = construir_captura_inversa(dimension, celdas, metodo)
+    captura, coordenada = _preparar_captura_inversa(dimension, celdas, metodo)
     metodo_valido, mensaje_metodo = validar_metodo_inversa(metodo)
     if mensaje_metodo is not None or metodo_valido is None:
         base = construir_resultado_vacio(
             ERROR, mensaje_metodo or "Método de inversión no reconocido.", opciones={"dimension": _dimension_segura(dimension)}
         )
         return _enriquecer_respuesta(base, captura["metodo"], CODIGO_METODO_DESCONOCIDO, captura, _limites_metodo(None))
+
+    if coordenada is not None:
+        fila, columna = coordenada
+        mensaje = f"Error en A[{fila + 1},{columna + 1}]: {MENSAJE_NUMERO_DEMASIADO_LARGO}"
+        base = construir_resultado_vacio(
+            ERROR, mensaje, opciones={"dimension": _dimension_segura(dimension), "celda_error": coordenada},
+        )
+        return _enriquecer_respuesta(base, metodo_valido, CODIGO_CAPTURA_INVALIDA, captura, _limites_metodo(metodo_valido))
 
     matriz_a, dimension_valida, error_captura = validar_y_parsear_matriz_cuadrada(
         {"dimension": dimension, "datos": captura["celdas"]}
