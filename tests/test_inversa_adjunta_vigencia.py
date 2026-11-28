@@ -17,7 +17,8 @@ def _instalar_barrera_primer_llamado(monkeypatch):
     iniciado, liberar = asyncio.Event(), asyncio.Event()
     llamadas = 0
 
-    async def trabajador(funcion, *argumentos):
+    async def _trabajador(funcion, *argumentos):
+        """Retiene la primera invocación hasta liberar la barrera."""
         nonlocal llamadas
         llamadas += 1
         if llamadas == 1:
@@ -25,7 +26,7 @@ def _instalar_barrera_primer_llamado(monkeypatch):
             await liberar.wait()
         return funcion(*argumentos)
 
-    monkeypatch.setattr(run, "io_bound", trabajador)
+    monkeypatch.setattr(run, "io_bound", _trabajador)
     return iniciado, liberar
 
 
@@ -190,13 +191,14 @@ def test_trabajador_directo_no_recalcula_al_cambiar_metodo(monkeypatch):
         """Cuenta invocaciones reales al controlador antes y después de cambiar de método."""
         llamadas = []
 
-        def espia(dim, celdas, metodo):
+        def _espia(dim, celdas, metodo):
+            """Registra cada invocación al procesamiento real."""
             llamadas.append((dim, metodo))
             return procesar_captura_inversa(dim, celdas, metodo)
 
         monkeypatch.setattr(
             "src.frontend.vistas.algebra.operaciones_inversas.mixins.mixin_resultados.procesar_captura_inversa",
-            espia,
+            _espia,
         )
         vista.panel_matriz_cuadrada.cargar_matriz([["2"]])
         await vista.calcular(ui.button("Calcular"))
