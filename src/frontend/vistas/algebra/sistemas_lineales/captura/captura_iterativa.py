@@ -105,10 +105,10 @@ class CapturaIterativa:
         self.vector.construir(ui.column().classes('w-full min-w-0'))
         self.vector.contenedor_cabecera.set_visibility(False)
         self._ajustar_inicio(self.variables, reiniciar=True)
-        self.tolerancia = ui.input('Tolerancia', value=TOLERANCIA_INICIAL, on_change=lambda: self._editar()).classes('w-full').props(
-            'outlined data-solo-numerico=true')
-        self.maximo = ui.input('Máximo de iteraciones', value=MAXIMO_INICIAL, on_change=lambda: self._editar()).classes('w-full').props(
-            f'outlined inputmode=numeric hint="De 1 a {MAXIMO_ITERACIONES_ITERATIVO}"')
+        self.tolerancia = ui.input('Tolerancia', value=TOLERANCIA_INICIAL, on_change=lambda: self._editar()).classes(
+            'matriz-entrada w-full min-w-0').props('data-solo-numerico=true')
+        self.maximo = ui.input('Máximo de iteraciones', value=MAXIMO_INICIAL, on_change=lambda: self._editar()).classes(
+            'matriz-entrada w-full min-w-0').props(f'inputmode=numeric hint="De 1 a {MAXIMO_ITERACIONES_ITERATIVO}"')
 
     def esta_vacia(self) -> bool:
         """Indica si el sistema y los parámetros conservan su estado inicial."""
