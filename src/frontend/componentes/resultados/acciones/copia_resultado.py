@@ -24,7 +24,11 @@ def _texto_valor(valor) -> str:
     return str(datos)
 
 
-def renderizar_copia_resultado(resultado: dict | Callable[[], dict]) -> None:
+def renderizar_copia_resultado(
+    resultado: dict | Callable[[], dict],
+    *,
+    vigente: Callable[[], bool] | None = None,
+) -> None:
     """Monta un botón para datos fijos o generados al copiar y confirma la escritura."""
     generar = resultado if callable(resultado) else None
     contenido_fijo = "" if generar else texto_resultado_copiable(resultado)
@@ -33,10 +37,12 @@ def renderizar_copia_resultado(resultado: dict | Callable[[], dict]) -> None:
 
     async def copiar() -> None:
         """Confirma la escritura antes de anunciar éxito y tolera el cliente desmontado."""
-        if boton.is_deleted:
+        if boton.is_deleted or (vigente is not None and not vigente()):
             return
         try:
             contenido = texto_resultado_copiable(generar()) if generar else contenido_fijo
+            if not contenido:
+                return
             copiado = await ui.run_javascript(
                 f"(async () => {{ try {{ await navigator.clipboard.writeText({json.dumps(contenido)}); return true; }} catch {{ return false; }} }})()")
         except Exception:

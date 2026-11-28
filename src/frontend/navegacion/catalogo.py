@@ -113,7 +113,7 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
     Herramienta(
         identificador="inversa",
         nombre="Matriz inversa",
-        descriptor="Gauss-Jordan sobre [A | I]",
+        descriptor="Gauss-Jordan y matriz adjunta",
         ruta="/algebra-lineal/inversa",
         identificador_pilar="algebra",
         icono="matriz_inversa",
