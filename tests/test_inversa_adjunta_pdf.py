@@ -71,6 +71,30 @@ def test_enlace_pdf_conserva_captura_canonica_y_entrada_documental(monkeypatch):
     asyncio.run(construir_pagina(monkeypatch, "inversa", comprobar))
 
 
+def _preparar_capturas_y_figuras(vista, control, resultado: dict) -> tuple[list[dict], list[dict]]:
+    """Arma las capturas válidas de secuencia y regiones para el resultado actual."""
+    claves_seq, _, claves_visibles = _capturar_secuencia_y_regiones(vista, control)
+    claves = [*claves_seq, *(c for c in claves_visibles if c != "inversa-procedimiento")]
+    capturas = [crear_captura(clave) for clave in claves]
+    return capturas, preparar_figuras("inversa", resultado, capturas)
+
+
+def _matriz_identidad(dimension: int) -> list[list[str]]:
+    """Construye una matriz identidad en texto de la dimensión indicada."""
+    filas = []
+    for fila in range(dimension):
+        filas.append(["1" if fila == col else "0" for col in range(dimension)])
+    return filas
+
+
+def _hay_boton_pdf_visible(cliente) -> bool:
+    """Indica si el árbol del cliente contiene un botón Exportar PDF visible."""
+    for elemento in cliente.elements.values():
+        if isinstance(elemento, ui.button) and elemento.text == "Exportar PDF" and elemento.visible:
+            return True
+    return False
+
+
 @pytest.mark.parametrize(
     "metodo,nombre_metodo",
     [(METODO_GAUSS_JORDAN, "Gauss-Jordan"), (METODO_ADJUNTA, "Adjunta")],
@@ -86,20 +110,15 @@ def test_comprobacion_cruzada_en_pdf_y_consumo_compartido(monkeypatch, metodo, n
         assert resultado["determinante"] == Fraction(-2)
         assert resultado["inversa"].datos == [[Fraction(-2), Fraction(1)], [Fraction(3, 2), Fraction(-1, 2)]]
 
-        contexto = vista.obtener_contexto_ia()
-        assert contexto.resultado["metodo"] == metodo
+        assert vista.obtener_contexto_ia().resultado["metodo"] == metodo
         assert vista.historial[0]["metodo"] == metodo
         control = vista.actualizar_exportacion_pdf.__self__
         assert control.enlace.vigente(resultado)
 
-        claves_seq, _, claves_visibles = _capturar_secuencia_y_regiones(vista, control)
-        claves_todas = [c for c in claves_seq] + [c for c in claves_visibles if c != "inversa-procedimiento"]
-        capturas = [crear_captura(clave) for clave in claves_todas]
-        figuras = preparar_figuras("inversa", resultado, capturas)
+        capturas, figuras = _preparar_capturas_y_figuras(vista, control, resultado)
         assert all(f"Método: {nombre_metodo}." in fig["descripcion"] for fig in figuras)
         documento, _ = generar_pdf("inversa", dict(PORTADA), resultado, capturas)
-        assert documento.startswith(b"%PDF-")
-        assert nombre_metodo.encode("ascii") in documento
+        assert documento.startswith(b"%PDF-") and nombre_metodo.encode("ascii") in documento
         titulos = [b"Datos Introducidos", b"Paso Intermedio 1", b"Estado de la Matriz Inversa", b"Resultado de la Inversi", b"Comprobaciones de la Inversa"]
         posiciones = [documento.index(titulo) for titulo in titulos]
         assert posiciones == sorted(posiciones)
@@ -115,10 +134,10 @@ def test_comprobacion_cruzada_en_pdf_y_consumo_compartido(monkeypatch, metodo, n
         ([["1", "2"], ["2", "4"]], "SINGULAR", Fraction(0)),
     ],
 )
-def test_casos_didacticos_adjunta_en_pdf_y_error_no_exportable(monkeypatch, celdas, estado_esperado, det_esperado):
-    """Los casos didácticos de Adjunta generan PDF con método y los errores no exportan."""
-    async def comprobar(vista, cliente):
-        """Genera PDF para 1×1, fracciones y singularidad; bloquea en dimensión 9."""
+def test_casos_didacticos_adjunta_en_pdf(monkeypatch, celdas, estado_esperado, det_esperado):
+    """Los casos didácticos de Adjunta generan PDF con método y comprobaciones vigentes."""
+    async def comprobar(vista, _cliente):
+        """Genera PDF para 1×1, fracciones y singularidad conservando método."""
         vista.panel_matriz_cuadrada.cargar_matriz(celdas)
         vista.seleccionar_metodo(METODO_ADJUNTA)
         await vista.calcular(ui.button("Calcular"))
@@ -127,23 +146,27 @@ def test_casos_didacticos_adjunta_en_pdf_y_error_no_exportable(monkeypatch, celd
         assert resultado["determinante"] == det_esperado
         control = vista.actualizar_exportacion_pdf.__self__
 
-        claves_seq, _, claves_visibles = _capturar_secuencia_y_regiones(vista, control)
-        claves = claves_seq + [c for c in claves_visibles if c != "inversa-procedimiento"]
-        capturas = [crear_captura(clave) for clave in claves]
-        figuras = preparar_figuras("inversa", resultado, capturas)
+        capturas, figuras = _preparar_capturas_y_figuras(vista, control, resultado)
         assert all("Método: Adjunta." in fig["descripcion"] for fig in figuras)
         if estado_esperado == "SINGULAR":
             assert any("matriz singular" in fig["descripcion"] for fig in figuras)
-            assert "inversa-comprobaciones" in [fig["imagen"].clave for fig in figuras]
+            assert any(fig["imagen"].clave == "inversa-comprobaciones" for fig in figuras)
 
         documento, _ = generar_pdf("inversa", dict(PORTADA), resultado, capturas)
         assert documento.startswith(b"%PDF-") and b"Adjunta" in documento
 
-        identidad_9 = [["1" if f == c else "0" for c in range(9)] for f in range(9)]
-        vista.panel_matriz_cuadrada.cargar_matriz(identidad_9)
+    asyncio.run(construir_pagina(monkeypatch, "inversa", comprobar))
+
+
+def test_error_adjunta_no_ofrece_ni_genera_pdf(monkeypatch):
+    """Una dimensión fuera de límite en Adjunta no monta botón PDF ni permite generar."""
+    async def comprobar(vista, cliente):
+        """Calcula matriz 9×9 en Adjunta y verifica ausencia de exportación."""
+        vista.panel_matriz_cuadrada.cargar_matriz(_matriz_identidad(9))
+        vista.seleccionar_metodo(METODO_ADJUNTA)
         await vista.calcular(ui.button("Calcular"))
         assert vista.ultimo_resultado["estado"] == "ERROR"
-        assert not any(isinstance(el, ui.button) and el.text == "Exportar PDF" and el.visible for el in cliente.elements.values())
+        assert not _hay_boton_pdf_visible(cliente)
         with pytest.raises(ValueError):
             preparar_figuras("inversa", vista.ultimo_resultado, [crear_captura("inversa-resumen")])
 
