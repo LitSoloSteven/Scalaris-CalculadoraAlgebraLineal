@@ -2,8 +2,8 @@
 import ast
 
 from src.backend.resolutores.raices.funcion_real.evaluacion.gramatica_funcion import analizar_expresion
+from src.backend.resolutores.raices.funcion_real.evaluacion.entrada_funcion import leer_entrada_funcion
 from src.backend.resolutores.raices.funcion_real.sintaxis.nodos_integral import NOMBRE_INTEGRAL, signo_infinito
-from src.backend.resolutores.raices.funcion_real.evaluacion.normalizacion_funcion import normalizar_expresion
 from src.backend.resolutores.raices.funcion_real.sintaxis.notacion_calculo import (
     AGREGADOS, GUARDIA_DERIVADA, NOMBRES_ANGULARES, POSTFIJOS, entero_literal,
 )
@@ -25,10 +25,17 @@ _POSTFIJOS = {
 
 
 def formatear_expresion(expresion: str, etiqueta: str = "f(x)") -> dict[str, str]:
-    """Devuelve TeX de vocabulario fijo y texto normalizado; propaga ValueError."""
-    arbol = analizar_expresion(expresion, conservar_calculo=True)
+    """Devuelve TeX y texto del residuo y, si existe, de la ecuación original."""
+    entrada = leer_entrada_funcion(expresion)
+    arbol = analizar_expresion(entrada.original, conservar_calculo=True)
     formula, _ = _proyectar(arbol.body)
-    return {"latex": f"{etiqueta} = {formula}", "texto": f"{etiqueta} = {normalizar_expresion(expresion)}"}
+    datos = {"latex": f"{etiqueta} = {formula}", "texto": f"{etiqueta} = {entrada.residual}"}
+    if entrada.derecha is not None:
+        izquierda, _ = _proyectar(arbol.body.left)
+        derecha, _ = _proyectar(arbol.body.right)
+        datos["latex"] = rf"\begin{{gathered}}{izquierda} = {derecha} \\ {datos['latex']}\end{{gathered}}"
+        datos["texto"] = f"Ecuación: {entrada.original}. {datos['texto']}"
+    return datos
 
 
 def numero_tex(texto: str) -> str:
