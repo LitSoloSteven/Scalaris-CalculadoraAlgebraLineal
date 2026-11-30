@@ -1,6 +1,7 @@
 """Validación común de expresión, extremos finitos y límites de iteración."""
 import math
 
+from ..continuidad.dominio.clasificacion_ecuacion import comprobar_ecuacion_resoluble
 from .limites_raices import (
     LIMITE_ITERACIONES_DEFECTO,
     LIMITE_ITERACIONES_MAXIMO,
@@ -14,6 +15,7 @@ def validar_expresion(valor: object) -> str:
         raise ValueError("La expresión f(x) es obligatoria y no puede estar vacía.")
     if len(valor) > LONGITUD_MAXIMA_EXPRESION:
         raise ValueError(f"La expresión excede {LONGITUD_MAXIMA_EXPRESION} caracteres.")
+    comprobar_ecuacion_resoluble(valor)
     return valor.strip()
 
 
