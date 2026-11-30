@@ -49,6 +49,9 @@ def test_limites_del_texto_y_del_arbol_combinado():
     """Aplica el presupuesto total a miembros que por separado caben en la gramática."""
     with pytest.raises(ValueError, match="caracteres"):
         compilar("x=" + " " * LONGITUD_MAXIMA_EXPRESION + "1")
+    ecuacion = "x=1.".ljust(LONGITUD_MAXIMA_EXPRESION, "0")
+    with pytest.raises(ValueError, match="residual excede"):
+        compilar(ecuacion)
     miembro = "+".join(["(x+x+x+x+x+x+x+x)"] * 8)
     compilar(miembro)
     with pytest.raises(ValueError, match="demasiadas operaciones"):

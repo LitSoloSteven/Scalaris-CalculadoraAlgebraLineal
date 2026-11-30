@@ -38,8 +38,7 @@ def leer_entrada_funcion(texto: str) -> EntradaFuncion:
         raise ValueError("Escribe una sola igualdad, con un único signo =.")
     if not izquierda.strip() or not derecha.strip():
         raise ValueError("Escribe una expresión a cada lado del signo =.")
-    izquierda = normalizar_expresion(izquierda)
-    derecha = normalizar_expresion(derecha)
-    if len(izquierda) + len(igualdad) + len(derecha) > LONGITUD_MAXIMA_EXPRESION:
-        raise ValueError(f"La ecuación normalizada excede {LONGITUD_MAXIMA_EXPRESION} caracteres.")
-    return EntradaFuncion(original, izquierda, derecha)
+    entrada = EntradaFuncion(original, normalizar_expresion(izquierda), normalizar_expresion(derecha))
+    if len(entrada.residual) > LONGITUD_MAXIMA_EXPRESION:
+        raise ValueError(f"La función residual excede {LONGITUD_MAXIMA_EXPRESION} caracteres. Acorta los miembros.")
+    return entrada
