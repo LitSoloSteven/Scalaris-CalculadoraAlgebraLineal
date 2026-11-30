@@ -2,6 +2,7 @@
 from nicegui import ui
 
 from src.frontend.componentes.exportacion_pdf.montaje.integracion import region_pdf
+from src.frontend.componentes.raices.resultados.alcance_ecuacion import mostrar_alcance_ecuacion
 from src.frontend.componentes.raices.resultados.exportacion_raices import montar_exportacion_raices
 from src.frontend.componentes.reproductor_pasos import ReproductorPasos, renderizar_latex
 from src.frontend.componentes.raices.resultados.informe_continuidad_raices import mostrar_informe_continuidad
@@ -49,6 +50,7 @@ class SalidaMetodosCerrados:
                     mostrar_sugerencias(self.vista, datos)
             if datos["aviso_grafica"]:
                 ui.label(datos["aviso_grafica"]).classes("text-sm texto-advertencia")
+            mostrar_alcance_ecuacion(respuesta)
         with contenedor:
             montar_exportacion_raices(METODOS[datos["metodo"]], respuesta, contenedor, resumen,
                                       lambda: self.vista.ultimo_resultado)
