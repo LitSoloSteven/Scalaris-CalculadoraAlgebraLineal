@@ -19,6 +19,7 @@ PDF_HERRAMIENTAS = {
     "bases": "Conversor de bases", "romanos": "Números romanos",
     "visualizador": "Visualizador geométrico",
     "metodos_iterativos": "Métodos iterativos", "espacios_subespacios": "Espacios y subespacios",
+    "raices": "Métodos de raíces",
 }
 PDF_GRUPO = "Grupo {grupo}"
 PDF_DOCENTE = "Docente: {docente}"
@@ -64,6 +65,7 @@ PDF_ETIQUETAS_ENTRADA = {
     "modo_transformacion": "Modo de transformación", "vector_inicial": "Vector inicial",
     "tolerancia": "Tolerancia", "maximo_iteraciones": "Máximo de iteraciones",
     "dimension_ambiente": "Dimensión ambiente",
+    "expresion_original": "Ecuación original", "expresion_residual": "Función residual f(x)",
 }
 PDF_BOOLEANOS = {True: "Sí", False: "No"}
 PDF_SEGUNDO_OPERANDO = "Segundo operando"
@@ -134,6 +136,7 @@ PDF_ESTADOS_POR_HERRAMIENTA = {
     "visualizador": {"EXITO": PDF_ESTADOS_ALGEBRA["EXITO"]},
     "metodos_iterativos": PDF_ESTADOS_ITERATIVOS,
     "espacios_subespacios": PDF_ESTADOS_SUBESPACIOS,
+    "raices": {"EXITO": PDF_ESTADOS_ALGEBRA["EXITO"]},
 }
 PDF_REGIONES_UTILIDADES = {
     "bases": {
@@ -152,10 +155,12 @@ PDF_REGIONES_UTILIDADES = {
 PDF_REGIONES_POR_HERRAMIENTA = {
     "sistemas": PDF_REGIONES_SISTEMAS, **PDF_REGIONES_ALGEBRA, **PDF_REGIONES_UTILIDADES,
     "metodos_iterativos": PDF_REGIONES_ITERATIVOS, "espacios_subespacios": PDF_REGIONES_SUBESPACIOS,
+    "raices": {"raices-resumen": ("Resultado del método", "Se presenta el cierre del cálculo de raíces.")},
 }
 PDF_REGIONES_OBLIGATORIAS = {
     "bases": ("bases-resultado",), "romanos": ("romanos-resultado",),
     "visualizador": ("visualizador-resumen", "visualizador-figura"),
+    "raices": ("raices-entrada", "raices-resumen"),
 }
 
 NOMBRE_SELECTOR_VECTORES = "Operaciones con vectores"
