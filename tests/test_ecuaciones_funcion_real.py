@@ -53,3 +53,9 @@ def test_limites_del_texto_y_del_arbol_combinado():
     compilar(miembro)
     with pytest.raises(ValueError, match="demasiadas operaciones"):
         compilar(f"{miembro}={miembro}")
+
+
+def test_el_redondeo_no_certifica_una_contradiccion():
+    """Una diferencia binaria entre decimales no prueba una contradicción real."""
+    ecuacion = "x+0.1+0.2=x+0.3"
+    assert validar_expresion(ecuacion) == ecuacion

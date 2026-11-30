@@ -1,6 +1,7 @@
 """Clasificación conservadora de ecuaciones sin una raíz aislada."""
 import ast
 
+from ...funcion_real.evaluacion.entrada_funcion import leer_entrada_funcion
 from ...funcion_real.evaluacion.gramatica_funcion import analizar_expresion
 from .dominio_intervalo import argumento_afin
 
@@ -12,8 +13,15 @@ def comprobar_ecuacion_resoluble(expresion: str) -> None:
     if "=" not in expresion:
         return
     residual = analizar_expresion(expresion, conservar_calculo=True).body
+    entrada = leer_entrada_funcion(expresion)
+    if entrada.izquierda == entrada.derecha:
+        raise ValueError(_IDENTIDAD)
+    if any(isinstance(nodo, ast.Constant) and type(nodo.value) is not int for nodo in ast.walk(residual)):
+        return
     if ast.dump(residual.left) == ast.dump(residual.right):
         raise ValueError(_IDENTIDAD)
+    if any(isinstance(nodo, ast.Name) and nodo.id != "x" for nodo in ast.walk(residual)):
+        return
     afin = argumento_afin(residual)
     if afin is None or afin[0] != 0:
         return
