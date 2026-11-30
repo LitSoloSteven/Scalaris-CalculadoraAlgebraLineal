@@ -40,7 +40,7 @@ $RECYCLE.BIN/
 .pytest_cache/
 .playwright-mcp/
 .coverage
-htmlcov/git add .
+htmlcov/
 
 .nicegui
 /.agents/
