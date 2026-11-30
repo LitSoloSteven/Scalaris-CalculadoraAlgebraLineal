@@ -38,6 +38,23 @@ def formatear_expresion(expresion: str, etiqueta: str = "f(x)") -> dict[str, str
     return datos
 
 
+def describir_expresion(expresion: str) -> str:
+    """Distingue una igualdad capturada de la notación habitual de función."""
+    return expresion if "=" in expresion else f"f(x) = {expresion}"
+
+
+def datos_ecuacion(expresion: object) -> dict[str, str]:
+    """Devuelve original y residuo para una igualdad válida, o un diccionario vacío."""
+    if not isinstance(expresion, str) or "=" not in expresion:
+        return {}
+    try:
+        entrada = leer_entrada_funcion(expresion)
+        analizar_expresion(entrada.original, conservar_calculo=True)
+    except ValueError:
+        return {}
+    return {"expresion_original": entrada.original, "expresion_residual": entrada.residual}
+
+
 def numero_tex(texto: str) -> str:
     """Convierte una cadena numérica de Python a notación científica de TeX."""
     mantisa, separador, exponente = texto.lower().partition("e")
