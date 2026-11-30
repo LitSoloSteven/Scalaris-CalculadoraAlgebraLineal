@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 from nicegui import ui
-from src.frontend.componentes.limpieza_captura import LimpiezaCaptura
+from src.frontend.componentes.captura.ecuaciones.limpieza_captura import LimpiezaCaptura
 from tests.comun_construccion_vistas import construir_pagina
 
 HERRAMIENTAS = ['sistemas', 'inversa', 'matrices', 'vectores', 'determinantes',
@@ -112,7 +112,7 @@ def test_desmontaje_y_doble_confirmacion(monkeypatch):
     """Una animación pendiente no limpia una vista desmontada ni se duplica."""
     async def comprobar():
         """Controla la respuesta del cliente para simular navegación durante la espera."""
-        captura = SimpleNamespace(limpiar_todo=Mock())
+        captura = SimpleNamespace(limpiar_todo=Mock(), esta_completamente_vacio=lambda: False)
         montada = [True]
         control = LimpiezaCaptura(captura, lambda: montada[0])
         inicio, continuar = asyncio.Event(), asyncio.Event()

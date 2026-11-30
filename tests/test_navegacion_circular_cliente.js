@@ -2,107 +2,9 @@
 
 const afirmar = require('node:assert/strict');
 const prueba = require('node:test');
-const vm = require('node:vm');
-const { cargarAssetCliente } = require('./comun_cliente_javascript.js');
-const DESTINO = 'https://scalaris.test/vectores';
-const CLAVE = 'scalaris:origen-navegacion';
-
-/** Controla la finalización y el rechazo de una transición nativa. */
-function crearTransicion() {
-    let finalizar, rechazar;
-    const transicion = {
-        ready: Promise.resolve(),
-        finished: new Promise((resolver, fallo) => { finalizar = resolver; rechazar = fallo; }),
-        omitida: false,
-        skipTransition() { this.omitida = true; finalizar(); },
-    };
-    return { transicion, finalizar, rechazar };
-}
-
-/** Observa la captura circular y su ciclo de reproducción sin crear capas reales. */
-function crearRaiz(atributos, animaciones) {
-    return {
-        setAttribute: (nombre, valor) => atributos.set(nombre, valor),
-        removeAttribute: nombre => atributos.delete(nombre),
-        animate: (fotogramas, opciones) => {
-            const animacion = {
-                fotogramas, opciones, finished: new Promise(() => {}),
-                pause() { this.pausada = true; }, play() { this.reproducida = true; },
-                cancel() { this.cancelada = true; },
-            };
-            animaciones.push(animacion);
-            return animacion;
-        },
-    };
-}
-
-/** Simula documentos independientes compartiendo únicamente el almacenamiento de sesión. */
-function crearCliente(almacen = new Map(), url = DESTINO) {
-    const eventos = new Map(), clics = new Map(), atributos = new Map();
-    const animaciones = [], cuadros = new Map(), temporizadores = new Map(), observadores = [];
-    let secuencia = 0;
-    const preferencia = { matches: false, addEventListener: (_, funcion) => eventos.set('preferencia', funcion) };
-    const raiz = crearRaiz(atributos, animaciones);
-    const documento = {
-        documentElement: raiz, montado: true,
-        querySelector: selector => selector === 'base[target]' ? null : documento.montado,
-        addEventListener: (nombre, funcion) => clics.set(nombre, funcion),
-    };
-    const ventana = {
-        location: new URL(url), innerWidth: 800, innerHeight: 600,
-        navigation: { activation: { navigationType: 'push', from: { key: 'salida' } } },
-        matchMedia: () => preferencia, addEventListener: (nombre, funcion) => eventos.set(nombre, funcion),
-    };
-    const contexto = vm.createContext({
-        window: ventana, document: documento, URL, Date, Number, Math,
-        performance: { getEntriesByType: () => [{ type: 'navigate' }] },
-        sessionStorage: {
-            getItem: clave => almacen.get(clave) || null,
-            setItem: (clave, valor) => almacen.set(clave, valor), removeItem: clave => almacen.delete(clave),
-        },
-        MutationObserver: class {
-            constructor(funcion) { this.funcion = funcion; observadores.push(this); }
-            observe() {} disconnect() { this.desconectado = true; }
-        },
-        setTimeout: funcion => { temporizadores.set(++secuencia, funcion); return secuencia; },
-        clearTimeout: id => temporizadores.delete(id),
-        requestAnimationFrame: funcion => { cuadros.set(++secuencia, funcion); return secuencia; },
-        cancelAnimationFrame: id => cuadros.delete(id),
-    });
-    cargarAssetCliente('navegacion_circular.js', contexto);
-    return { eventos, clics, atributos, animaciones, cuadros, temporizadores, observadores,
-        preferencia, ventana, documento, contexto, raiz, almacen };
-}
-
-function crearClic(cambios = {}, propiedades = {}) {
-    const enlace = {
-        href: DESTINO, target: '', hasAttribute: () => false,
-        getBoundingClientRect: () => ({ left: 100, top: 20, width: 120, height: 40 }),
-        ...propiedades,
-    };
-    return { button: 0, detail: 1, clientX: 125, clientY: 35,
-        target: { closest: () => enlace }, ...cambios };
-}
-
-function salir(cliente, evento = crearClic(), tipo = 'push') {
-    cliente.clics.get('click')(evento);
-    const { transicion } = crearTransicion();
-    cliente.eventos.get('pageswap')({ viewTransition: transicion,
-        activation: { navigationType: tipo, from: { key: 'salida' }, entry: { url: DESTINO } } });
-}
-
-async function revelar(cliente) {
-    const control = crearTransicion();
-    cliente.eventos.get('pagereveal')({ viewTransition: control.transicion });
-    await Promise.resolve();
-    return control;
-}
-
-function avanzarCuadro(cliente) {
-    const pendientes = [...cliente.cuadros.values()];
-    cliente.cuadros.clear();
-    pendientes.forEach(funcion => funcion());
-}
+const {
+    DESTINO, CLAVE, crearTransicion, crearCliente, crearClic, salir, revelar, avanzarCuadro,
+} = require('./comun_navegacion_circular_cliente.js');
 
 prueba('el enlace se conserva nativo y su origen se consume una sola vez', async () => {
     const almacen = new Map();
@@ -120,16 +22,29 @@ prueba('el enlace se conserva nativo y su origen se consume una sola vez', async
     afirmar.equal(animacion.opciones.pseudoElement, '::view-transition-new(root)');
 });
 
-prueba('el teclado usa el centro del enlace y limita el origen a la ventana', async () => {
+prueba('el teclado omite la transición y el puntero limita el origen a la ventana', async () => {
     const almacen = new Map();
-    salir(crearCliente(almacen, 'https://scalaris.test/matrices'), crearClic({ detail: 0 }));
-    const entrada = crearCliente(almacen);
-    await revelar(entrada);
-    afirmar.equal(entrada.animaciones[0].fotogramas.clipPath[0], 'circle(0px at 160px 40px)');
+    const teclado = crearCliente(almacen, 'https://scalaris.test/matrices');
+    salir(teclado, crearClic({ detail: 0 }));
+    afirmar.equal(almacen.has(CLAVE), false);
+    const llegada = crearCliente(almacen);
+    afirmar.equal(llegada.atributos.get('data-entrada'), 'teclado');
+    const transicion = await revelar(llegada);
+    afirmar.equal(transicion.transicion.omitida, true);
+    afirmar.equal(llegada.animaciones.length, 0);
     salir(crearCliente(almacen, 'https://scalaris.test/matrices'), crearClic({ clientX: -5, clientY: 900 }));
     const limitada = crearCliente(almacen);
     await revelar(limitada);
     afirmar.equal(limitada.animaciones[0].fotogramas.clipPath[0], 'circle(0px at 0px 600px)');
+});
+
+prueba('un clic de teclado cancelado no afecta una navegación posterior con puntero', () => {
+    const almacen = new Map();
+    const salida = crearCliente(almacen, 'https://scalaris.test/matrices');
+    salida.clics.get('click')(crearClic({ detail: 0 }));
+    salida.clics.get('click')(crearClic());
+    const entrada = crearCliente(almacen);
+    afirmar.notEqual(entrada.atributos.get('data-entrada'), 'teclado');
 });
 
 prueba('no registra enlaces externos, descargas, fragmentos ni activaciones modificadas', () => {
@@ -200,6 +115,27 @@ prueba('el plazo de montaje evita retener la transición si falta contenido', as
     [...cliente.temporizadores.values()][0]();
     afirmar.equal(cliente.animaciones[0].reproducida, true);
     afirmar.equal(cliente.observadores[0].desconectado, true);
+});
+
+prueba('al volver al inicio el directorio libera la captura antes del vencimiento', async () => {
+    const cliente = crearCliente(new Map(), 'https://scalaris.test/');
+    const encontrados = new Set(['.inicio-cabecera', 'main']);
+    cliente.documento.querySelector = selector => encontrados.has(selector);
+    await revelar(cliente);
+    afirmar.equal(cliente.cuadros.size, 0);
+    encontrados.add('.inicio-directorio[data-directorio-listo] .inicio-enlace[href]');
+    cliente.observadores[0].funcion();
+    avanzarCuadro(cliente); avanzarCuadro(cliente);
+    afirmar.equal(cliente.animaciones[0].reproducida, true);
+    afirmar.equal(cliente.temporizadores.size, 0);
+});
+
+prueba('la presentación activa tiene prioridad sobre la captura de navegación', async () => {
+    const cliente = crearCliente(new Map(), 'https://scalaris.test/');
+    cliente.ventana.scalaris.presentacion = { activa: true };
+    const control = await revelar(cliente);
+    afirmar.equal(control.transicion.omitida, true);
+    afirmar.equal(cliente.animaciones.length, 0);
 });
 
 prueba('navegaciones rápidas cancelan la espera anterior sin limpiar la nueva', async () => {

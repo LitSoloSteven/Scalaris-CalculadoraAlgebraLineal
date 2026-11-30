@@ -1,0 +1,40 @@
+.metodos-raices-resultados :is(.biseccion-numero, .regla-falsa-numero) {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.metodos-raices-resultados :is(.biseccion-aproximacion, .regla-falsa-aproximacion) {
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+  font-weight: var(--fw-h2);
+}
+.metodos-raices-resultados :is(.biseccion-metricas, .regla-falsa-metricas) {
+  display: grid;
+  width: 100%;
+  gap: var(--space-2);
+}
+.metodos-raices-resultados .biseccion-metricas {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.metodos-raices-resultados .regla-falsa-metricas {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+.metodos-cerrados-continuidad {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--accent);
+}
+.metodos-cerrados-continuidad:empty {
+  display: none;
+  padding: 0;
+  border: 0;
+}
+.metodos-cerrados-secundarias {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-input);
+}
+.metodos-cerrados-ayuda-grupo {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-input);
+  background: var(--bg-panel);
+}
+.metodos-cerrados-ayuda-titulo { letter-spacing: 0.01em; }

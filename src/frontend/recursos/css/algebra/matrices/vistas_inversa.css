@@ -1,0 +1,115 @@
+.inversa-desplazamiento {
+    max-height: 60dvh;
+    border-radius: var(--radius-input);
+    box-shadow: var(--elev-inset);
+    background: var(--bg-panel);
+}
+
+.inversa-tabla {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: var(--fs-small);
+}
+
+.inversa-tabla th,
+.inversa-tabla td {
+    min-inline-size: 7ch;
+    max-inline-size: 26ch;
+}
+
+.inversa-tabla thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.inversa-tabla .fila-etiqueta {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg-panel);
+    color: var(--text-sec);
+    font-weight: 700;
+}
+
+.inversa-tabla .separador-izquierdo {
+    border-left: 2px solid var(--accent);
+}
+
+.inversa-tabla tr.fila-modificada td {
+    background: var(--accent-soft);
+}
+
+.inversa-tabla tr.fila-modificada .fila-etiqueta {
+    color: var(--accent);
+}
+
+.inversa-tabla tr.fila-intercambio td {
+    background: var(--badge-warn-bg);
+    color: var(--badge-warn-text);
+}
+
+.inversa-tabla td.celda-pivote {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    font-weight: 700;
+}
+
+.inversa-tabla.es-resultado td.bloque-resultado {
+    background: var(--badge-suc-bg);
+    color: var(--badge-suc-text);
+    font-weight: 700;
+}
+
+.inversa-fraccion {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.1;
+    vertical-align: middle;
+    max-inline-size: 100%;
+}
+
+.inversa-fraccion>span:first-child {
+    border-bottom: 1px solid currentColor;
+    padding: 0 3px 1px;
+}
+
+.inversa-fraccion>span:last-child {
+    padding: 1px 3px 0;
+}
+
+.inversa-deslizador.q-slider,
+.inversa-progreso.q-linear-progress {
+    color: var(--accent) !important;
+}
+
+.inversa-dato {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+#inversa-resultados .inversa-desplazamiento {
+    width: 100%;
+    overscroll-behavior-x: contain;
+}
+
+#inversa-resultados .q-expansion-item,
+#inversa-resultados .q-expansion-item__container,
+#inversa-resultados .q-expansion-item__content,
+#inversa-resultados .reproductor-cuerpo {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#inversa-resultados .reproductor-cuerpo {
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+#inversa-resultados .matematicas-desplazamiento:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--radius-input);
+}

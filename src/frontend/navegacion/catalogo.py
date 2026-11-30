@@ -7,18 +7,23 @@ TITULO_PAGINA_INICIO: str = "Inicio | Scalaris"
 
 ESCENAS_VISUALIZADOR: tuple[tuple[str, str, str, str, str], ...] = (
     ("rectas-planos", "Rectas y planos", "Rectas", "Sistemas de 2 y 3 variables", "escena_rectas_planos"),
-    ("vectores", "Vectores", "Vectores", "Suma y escalamiento de u y v", "vectores"),
+    ("vectores", "Vectores", "Vectores", "Suma y escalamiento de u y v", "escena_vectores"),
     ("combinacion", "Combinación lineal", "Combinación", "Cómo se forma b con tus vectores", "escena_combinacion"),
 )
 
 _ETIQUETAS_CORTAS: dict[str, str] = {
     "sistemas": "Sistemas",
+    "metodos_iterativos": "Iterativos",
     "vectores": "Vectores",
+    "espacios_subespacios": "Subespacios",
     "matrices": "Matrices",
     "inversa": "Inversa",
     "determinantes": "Determinantes",
+    "factorizacion_lu": "LU",
     "bases": "Bases",
     "romanos": "Romanos",
+    "metodos_cerrados": "Cerrados",
+    "metodos_abiertos": "Abiertos",
     "leontief": "Leontief",
     "transformaciones": "Transformaciones",
 }
@@ -62,6 +67,17 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
         habilitada=True,
     ),
     Herramienta(
+        identificador="metodos_iterativos",
+        nombre="Métodos iterativos",
+        descriptor="Sistemas lineales por Jacobi y Gauss-Seidel",
+        ruta="/algebra-lineal/metodos-iterativos",
+        identificador_pilar="algebra",
+        icono="metodos_iterativos",
+        titulo_pagina="Métodos iterativos | Scalaris",
+        ejemplo_latex=r"\mathbf{x}^{(k+1)}=D^{-1}(\mathbf{b}-(A-D)\mathbf{x}^{(k)})",
+        habilitada=True,
+    ),
+    Herramienta(
         identificador="vectores",
         nombre="Vectores",
         descriptor="Operaciones y combinación lineal",
@@ -70,6 +86,17 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
         icono="vectores",
         titulo_pagina="Vectores | Scalaris",
         ejemplo_latex=r"c_1\mathbf{v}_1 + c_2\mathbf{v}_2 = \mathbf{b}",
+        habilitada=True,
+    ),
+    Herramienta(
+        identificador="espacios_subespacios",
+        nombre="Espacios y subespacios",
+        descriptor="Subespacios, base y dimensión",
+        ruta="/algebra-lineal/espacios-subespacios",
+        identificador_pilar="algebra",
+        icono="espacios_subespacios",
+        titulo_pagina="Espacios y subespacios | Scalaris",
+        ejemplo_latex=r"W = \operatorname{gen}\{\mathbf{v}_1,\dots,\mathbf{v}_m\}",
         habilitada=True,
     ),
     Herramienta(
@@ -86,7 +113,7 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
     Herramienta(
         identificador="inversa",
         nombre="Matriz inversa",
-        descriptor="Gauss-Jordan sobre [A | I]",
+        descriptor="Gauss-Jordan y matriz adjunta",
         ruta="/algebra-lineal/inversa",
         identificador_pilar="algebra",
         icono="matriz_inversa",
@@ -103,6 +130,17 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
         icono="determinantes",
         titulo_pagina="Determinantes | Scalaris",
         ejemplo_latex=r"\det(A)",
+        habilitada=True,
+    ),
+    Herramienta(
+        identificador="factorizacion_lu",
+        nombre="Factorización LU",
+        descriptor="PA = LU con pivoteo parcial",
+        ruta="/algebra-lineal/factorizacion-lu",
+        identificador_pilar="algebra",
+        icono="factorizacion_lu",
+        titulo_pagina="Factorización LU | Scalaris",
+        ejemplo_latex=r"PA = LU",
         habilitada=True,
     ),
     Herramienta(
@@ -139,12 +177,34 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
         habilitada=True,
     ),
     Herramienta(
+        identificador="metodos_cerrados",
+        nombre="Métodos cerrados",
+        descriptor="Bisección y regla falsa",
+        ruta="/utilidades/metodos-cerrados",
+        identificador_pilar="utilidades",
+        icono="metodos_cerrados",
+        titulo_pagina="Métodos cerrados | Scalaris",
+        ejemplo_latex=r"c = \frac{a+b}{2}",
+        habilitada=True,
+    ),
+    Herramienta(
+        identificador="metodos_abiertos",
+        nombre="Métodos abiertos",
+        descriptor="Newton-Raphson y secante",
+        ruta="/utilidades/metodos-abiertos",
+        identificador_pilar="utilidades",
+        icono="metodos_abiertos",
+        titulo_pagina="Métodos abiertos | Scalaris",
+        ejemplo_latex=r"x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}",
+        habilitada=True,
+    ),
+    Herramienta(
         identificador="leontief",
         nombre="Modelo de Leontief",
         descriptor="Insumo-producto: x = (I - C)^(-1) d",
         ruta="/algebra-lineal/leontief",
         identificador_pilar="algebra",
-        icono="matriz_inversa",
+        icono="leontief",
         titulo_pagina="Modelo de Leontief | Scalaris",
         ejemplo_latex=r"x = (I - C)^{-1}\,d",
         habilitada=True,
@@ -155,24 +215,55 @@ HERRAMIENTAS: tuple[Herramienta, ...] = (
         descriptor="ker(T), Im(T), rango y nulidad",
         ruta="/algebra-lineal/transformaciones",
         identificador_pilar="algebra",
-        icono="operaciones_matrices",
+        icono="transformaciones",
         titulo_pagina="Transformaciones Lineales | Scalaris",
         ejemplo_latex=r"T: \mathbb{R}^n \to \mathbb{R}^m",
         habilitada=True,
     ),
 )
 
-_HERRAMIENTAS_POR_IDENTIFICADOR: dict[str, Herramienta] = {herramienta.identificador: herramienta for herramienta in HERRAMIENTAS}
+_ALIAS_METODOS_CERRADOS: tuple[Herramienta, ...] = (
+    Herramienta(
+        identificador="biseccion",
+        nombre="Método de bisección",
+        descriptor="Raíces con precisión configurable",
+        ruta="/utilidades/biseccion",
+        identificador_pilar="utilidades",
+        icono="utilidades",
+        titulo_pagina="Método de bisección | Scalaris",
+        ejemplo_latex=r"c = \frac{a+b}{2}",
+        habilitada=False,
+    ),
+    Herramienta(
+        identificador="regla_falsa",
+        nombre="Método de regla falsa",
+        descriptor="Raíces por secantes con control de residuo",
+        ruta="/utilidades/regla-falsa",
+        identificador_pilar="utilidades",
+        icono="utilidades",
+        titulo_pagina="Método de regla falsa | Scalaris",
+        ejemplo_latex=r"c = a - f(a)\frac{b-a}{f(b)-f(a)}",
+        habilitada=False,
+    ),
+)
+_HERRAMIENTAS_POR_IDENTIFICADOR: dict[str, Herramienta] = {
+    herramienta.identificador: herramienta for herramienta in (*HERRAMIENTAS, *_ALIAS_METODOS_CERRADOS)
+}
 
 ORDEN_NAVEGACION_PLANA: tuple[str, ...] = (
     "sistemas",
+    "metodos_iterativos",
     "matrices",
     "inversa",
     "determinantes",
+    "factorizacion_lu",
     "vectores",
+    "espacios_subespacios",
     "leontief",
     "transformaciones",
     "visualizador",
     "bases",
     "romanos",
+    "metodos_cerrados",
+    "metodos_abiertos",
 )

@@ -1,0 +1,12 @@
+.determinantes-marco { container: sesion-matricial / inline-size; min-width: 0; }
+
+.determinantes-recomendacion,
+.determinantes-titulo,
+.determinantes-recomendacion .q-btn__content,
+.determinantes-vista .determinante-valor {
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.determinantes-usar-metodo { min-height: 44px; max-width: 100%; }

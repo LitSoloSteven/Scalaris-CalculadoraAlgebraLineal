@@ -1,0 +1,183 @@
+.vista-raiz { container-type: inline-size; }
+
+.vista-raiz::after {
+    content: "";
+    display: block;
+    height: var(--fab-reserve);
+    flex-shrink: 0;
+}
+
+.inicio-raiz::after {
+    content: none;
+}
+
+.disposicion-dividida {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-5);
+    width: 100%;
+}
+
+.disposicion-panel {
+    width: 100%;
+    min-width: 0;
+}
+
+@container (min-width: 944px) {
+    .disposicion-dividida {
+        flex-direction: row;
+    }
+
+    .disposicion-dividida > .disposicion-panel {
+        flex: 1 1 0%;
+        width: auto;
+    }
+}
+
+.disposicion-herramienta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    width: 100%;
+    min-width: 0;
+}
+
+.disposicion-captura-fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+    width: 100%;
+    min-width: 0;
+}
+
+.disposicion-captura-fila > * {
+    width: 100%;
+    min-width: 0;
+}
+
+@container (min-width: 944px) {
+    .disposicion-captura-fila {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+
+    .disposicion-captura-fila:has(> :only-child) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.disposicion-resultados {
+    width: 100%;
+    min-width: 0;
+}
+
+.vista-raiz:not(.inicio-raiz) {
+    padding: var(--space-4) !important;
+    margin-top: var(--space-2) !important;
+}
+
+@media (max-width: 640px) {
+    .q-page,
+    .nicegui-content {
+        padding: var(--space-2) !important;
+        gap: var(--space-2) !important;
+    }
+
+    .vista-raiz:not(.inicio-raiz) {
+        margin-top: 0 !important;
+        padding: var(--space-2) var(--space-3) !important;
+        gap: var(--space-4) !important;
+    }
+}
+
+.disposicion-cuadricula-dos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    width: 100%;
+}
+
+@container (min-width: 704px) {
+    .disposicion-cuadricula-dos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.disposicion-ajustada {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (max-width: 360px) {
+    .vista-raiz,
+    .vista-raiz .panel-tarjeta {
+        padding-inline: var(--space-2) !important;
+    }
+
+    .vista-raiz .nicegui-column,
+    .vista-raiz .nicegui-row,
+    .vista-raiz .q-tabs,
+    .vista-raiz .q-field,
+    .vista-raiz .q-btn {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .vista-raiz .q-tabs {
+        overflow-x: auto;
+    }
+
+    .vista-raiz .texto-principal,
+    .vista-raiz .texto-secundario,
+    .vista-raiz .q-btn__content {
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+}
+
+.ia-panel-superposicion {
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+    z-index: calc(var(--z-dock) - 1);
+    transition: opacity var(--dur-view-exit) var(--ease-std);
+    pointer-events: none;
+}
+
+.ia-panel-tarjeta {
+    position: fixed;
+    right: 16px;
+    top: 88px;
+    width: min(420px, calc(100vw - 32px));
+    height: calc(100dvh - 104px);
+    background: var(--bg-elevated);
+    z-index: var(--z-dock);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-card);
+    box-shadow: var(--elev-3);
+    overflow: hidden;
+    transition: transform var(--dur-view-exit) var(--ease-std), opacity var(--dur-view-exit) var(--ease-std), visibility var(--tiempo-instantaneo) var(--ease-std) var(--dur-view-exit);
+}
+
+.ia-panel-superposicion.opacity-100 {
+    transition-duration: var(--dur-view);
+}
+
+.ia-panel-tarjeta.visible {
+    transition: transform var(--dur-view) var(--ease-std), opacity var(--dur-view) var(--ease-std), visibility var(--tiempo-instantaneo) var(--ease-std);
+}
+
+html[data-entrada="teclado"] .ia-panel-superposicion,
+html[data-entrada="teclado"] .ia-panel-tarjeta {
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ia-panel-superposicion,
+    .ia-panel-tarjeta {
+        transition: opacity var(--dur-reduced) var(--ease-std) !important;
+        transform: none !important;
+    }
+}

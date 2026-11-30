@@ -1,9 +1,9 @@
 """Elementos de navegación, escenas y composición de la barra contextual."""
 from unittest.mock import patch
 
-from src.frontend.componentes.iconos import icono_svg
-from src.frontend.componentes.estructura_aplicacion import crear_estructura_aplicacion
-from src.frontend.componentes.barra_navegacion import crear_barra_navegacion
+from src.frontend.componentes.aplicacion.base.iconos import icono_svg
+from src.frontend.componentes.aplicacion.controles.estructura_aplicacion import crear_estructura_aplicacion
+from src.frontend.componentes.aplicacion.controles.barra_navegacion import crear_barra_navegacion
 from src.frontend.navegacion import (
     RUTA_INICIO, ESCENAS_VISUALIZADOR, ElementoNavegacion, predeterminado_elemento_clave, enlace_elemento_navegacion, elementos_navegacion,
 )
@@ -21,22 +21,22 @@ def test_escenas_coinciden_con_vista_geometrica():
 def test_elementos_por_pilar_en_orden():
     """Cada pilar ofrece sus herramientas en el orden previsto."""
     elementos_algebra = elementos_navegacion("algebra")
-    assert [elemento.clave for elemento in elementos_algebra] == ["sistemas", "vectores", "matrices", "inversa", "determinantes"]
+    assert [elemento.clave for elemento in elementos_algebra] == ["sistemas", "metodos_iterativos", "vectores", "espacios_subespacios", "matrices", "inversa", "determinantes", "factorizacion_lu", "leontief", "transformaciones"]
     elementos_visualizador = elementos_navegacion("visualizador")
     assert [elemento.clave for elemento in elementos_visualizador] == ["vis:rectas-planos", "vis:vectores", "vis:combinacion"]
     elementos_utilidades = elementos_navegacion("utilidades")
-    assert [elemento.clave for elemento in elementos_utilidades] == ["bases", "romanos"]
+    assert [elemento.clave for elemento in elementos_utilidades] == ["bases", "romanos", "metodos_cerrados", "metodos_abiertos"]
     assert elementos_navegacion("desconocido") == ()
 
 
 def test_claves_unicas_entre_pilares():
-    """Los diez elementos tienen claves distintas entre todos los pilares."""
+    """Los elementos tienen claves distintas entre todos los pilares."""
     claves = []
     for pilar in ("algebra", "visualizador", "utilidades"):
         for elemento in elementos_navegacion(pilar):
             claves.append(elemento.clave)
-    assert len(claves) == 10
-    assert len(set(claves)) == 10
+    assert len(claves) == 17
+    assert len(set(claves)) == 17
 
 
 def test_enlaces_validos_y_etiquetas_completas():
@@ -77,7 +77,7 @@ def test_iconos_generan_svg():
 
 def test_contenedor_omite_barra_en_inicio():
     """El inicio omite la barra y una herramienta la crea con su ruta activa."""
-    with patch("src.frontend.componentes.estructura_aplicacion.crear_barra_navegacion") as barra_simulada:
+    with patch("src.frontend.componentes.aplicacion.controles.estructura_aplicacion.crear_barra_navegacion") as barra_simulada:
         crear_estructura_aplicacion(ruta_activa=RUTA_INICIO)
         barra_simulada.assert_not_called()
         crear_estructura_aplicacion(ruta_activa="/algebra-lineal/sistemas", clave_activa="sistemas")

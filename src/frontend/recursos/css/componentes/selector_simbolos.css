@@ -1,0 +1,185 @@
+.simbolos-dialogo {
+    width: min(42rem, calc(100% - var(--space-6)));
+    max-height: calc(100dvh - var(--space-6));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-card);
+    color: var(--text-main);
+    background: var(--bg-elevated);
+    box-shadow: var(--elev-3);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.simbolos-dialogo[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.simbolos-dialogo::backdrop {
+    background: var(--scrim);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+
+.simbolos-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border-input);
+    background: var(--bg-elevated);
+}
+
+.simbolos-cabecera h2 {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--fs-h2);
+    line-height: 1.3;
+    font-weight: var(--fw-h2);
+}
+
+.simbolos-cabecera form {
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.simbolos-cuerpo {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.simbolos-filtros,
+.simbolos-lista {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.simbolos-filtros {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.simbolos-filtros label,
+.simbolos-copia {
+    min-width: 0;
+    color: var(--text-sec);
+    font-size: var(--fs-small);
+}
+
+.simbolos-ayuda {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text-sec);
+    font-size: var(--fs-small);
+}
+
+.simbolos-filtros :is(input, select),
+.simbolos-copia input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin-top: var(--space-1);
+    padding: var(--space-2);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-input);
+    color: var(--input-text);
+    background: var(--input-bg);
+}
+
+.simbolos-estado {
+    margin-block: var(--space-3);
+    color: var(--text-sec);
+    font-size: var(--fs-small);
+}
+
+.simbolos-lista {
+    grid-template-columns: repeat(auto-fill, minmax(min(7.5rem, 100%), 1fr));
+}
+
+.simbolos-opcion,
+.simbolos-boton {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius-btn);
+    color: var(--text-main);
+    background: var(--bg-calc-btn);
+    cursor: pointer;
+    transition: transform var(--dur-release) var(--ease-std);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :is(.simbolos-opcion, .simbolos-boton):hover {
+        background: var(--accent-soft);
+        transform: scale(1.02);
+        transition-duration: var(--dur-state);
+    }
+}
+
+:is(.simbolos-opcion, .simbolos-boton):active {
+    box-shadow: var(--elev-inset);
+    transform: scale(0.97);
+    transition-duration: var(--dur-press);
+}
+
+.simbolos-opcion {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--space-1);
+    font-size: var(--fs-small);
+    overflow-wrap: anywhere;
+}
+
+.simbolos-signo {
+    font-size: var(--fs-h1);
+    line-height: 1.2;
+}
+
+.simbolos-opcion small {
+    font-size: var(--fs-small);
+    color: var(--text-sec);
+}
+
+.simbolos-dialogo [data-mas-simbolos],
+.simbolos-copia {
+    margin-block-start: var(--space-3);
+}
+
+.simbolos-dialogo :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+html[data-entrada="teclado"] :is(.simbolos-opcion, .simbolos-boton) {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :is(.simbolos-opcion, .simbolos-boton),
+    :is(.simbolos-opcion, .simbolos-boton):is(:hover, :active) {
+        transition: none;
+        transform: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .simbolos-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .simbolos-cabecera {
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .simbolos-cuerpo {
+        padding: var(--space-3) var(--space-4) var(--space-4);
+    }
+}

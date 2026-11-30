@@ -1,0 +1,67 @@
+.numericos-entrada-base {
+  font-size: var(--fs-display) !important;
+  padding: 20px 76px 20px 20px;
+  min-width: 0;
+}
+.numericos-operando {
+  font-size: 1.5rem !important;
+  padding: 18px 20px;
+  text-transform: uppercase;
+  min-width: 0;
+}
+.numericos-error {
+  color: var(--error);
+  margin-left: 8px;
+  min-height: 20px;
+  overflow-wrap: anywhere;
+}
+.numericos-pestanas .q-tab {
+  padding-inline: var(--space-2) !important;
+  min-width: 0;
+}
+.numericos-pestanas .q-tab__label {
+  white-space: normal;
+  line-height: 1.2;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.numericos-referencia {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-input);
+  padding: var(--space-3);
+}
+.numericos-resultado {
+  background: var(--bg-elevated);
+  box-shadow: var(--elev-inset);
+  color: var(--accent);
+  border-color: var(--border-input);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.numericos-tarjeta-conversion {
+  min-height: 120px;
+  opacity: 0;
+}
+@media (max-width: 767px) {
+  .numericos-acciones-base {
+    padding-inline-end: var(--space-5);
+  }
+}
+@media (max-width: 420px) {
+  .numericos-operandos-fila {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .numericos-operandos-fila > div {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .numericos-operandos-fila .q-field {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .numericos-tarjeta-conversion { transform: none; }
+}

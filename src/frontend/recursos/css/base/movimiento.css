@@ -1,0 +1,298 @@
+@keyframes entradaSuave {
+    0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(16px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.movimiento-entrada {
+    animation: entradaSuave var(--dur-panel) var(--ease-std) forwards !important;
+}
+
+@keyframes reboteVertical {
+    0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(-16px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.movimiento-rebote {
+    animation: reboteVertical var(--dur-panel) var(--ease-std) forwards !important;
+}
+
+@keyframes sacudida {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    12.5%, 62.5% {
+        transform: translateX(-4px);
+    }
+
+    37.5%, 87.5% {
+        transform: translateX(4px);
+    }
+}
+
+.movimiento-sacudida {
+    animation: sacudida var(--dur-panel) var(--ease-std);
+}
+
+@keyframes rechazoNumericoOpacidad {
+    0%, 100% { opacity: 1; }
+    50% { opacity: var(--escritura-opacidad); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .captura-rechazo-reducido {
+        animation: rechazoNumericoOpacidad var(--dur-reduced) var(--ease-std) !important;
+        transform: none !important;
+    }
+}
+
+@keyframes parpadeo {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+.escritura-cursor {
+    animation: parpadeo var(--dur-didactic) var(--ease-std) infinite;
+    color: var(--accent);
+    margin-left: 2px;
+}
+
+.pasos-expansion .q-expansion-item__content>* {
+    opacity: 0;
+    transform: scale(0.95) translateY(16px);
+    animation: entradaSuave var(--dur-panel) var(--ease-std) forwards;
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(1) {
+    animation-delay: calc(0 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(2) {
+    animation-delay: var(--stagger-step);
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(3) {
+    animation-delay: calc(2 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(4) {
+    animation-delay: calc(3 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(5) {
+    animation-delay: calc(4 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(6) {
+    animation-delay: calc(5 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(7) {
+    animation-delay: calc(6 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(8) {
+    animation-delay: calc(7 * var(--stagger-step));
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(9) {
+    animation-delay: var(--stagger-max);
+}
+
+.pasos-expansion .q-expansion-item__content>*:nth-child(n+10) {
+    animation-delay: var(--stagger-max);
+}
+
+@view-transition {
+    navigation: auto;
+}
+
+/* La barra y Glosa participan en la misma captura circular que el contenido. */
+html[data-navegacion-circular] .navegacion-cabecera,
+html[data-navegacion-circular] .glosa-panel-lateral,
+html[data-navegacion-circular] .glosa-boton-flotante {
+    view-transition-name: none;
+}
+
+html[data-tema-circular] .navegacion-cabecera,
+html[data-tema-circular] .glosa-panel-lateral,
+html[data-tema-circular] .glosa-boton-flotante {
+    view-transition-name: none;
+}
+
+html[data-vista-revelada] .q-page,
+html[data-vista-revelada] .nicegui-content {
+    animation: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 2;
+}
+
+@keyframes entradaVista {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+.q-page,
+.nicegui-content {
+    animation: entradaVista var(--dur-view) var(--ease-std) both;
+}
+
+@keyframes reboteCompresion {
+    0% {
+        transform: scale(1);
+    }
+
+    30% {
+        transform: scale(1.05, 0.95);
+    }
+
+    50% {
+        transform: scale(0.95, 1.05);
+    }
+
+    70% {
+        transform: scale(1.02, 0.98);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.movimiento-compresion {
+    animation: reboteCompresion var(--dur-panel) var(--ease-std) forwards !important;
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus-ring) !important;
+    outline-offset: 2px;
+}
+
+@layer quasar_importants {
+    html .q-btn:focus-visible,
+    html .q-item:focus-visible {
+        outline: 2px solid var(--focus-ring) !important;
+        outline-offset: 2px;
+    }
+}
+
+.matriz-entrada input:focus-visible {
+    outline: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: var(--dur-reduced) !important;
+        transition-timing-function: var(--ease-std) !important;
+        transition-property: opacity !important;
+    }
+
+    .escritura-cursor,
+    .glosa-indicador-escritura span {
+        animation: none !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+    }
+
+    .movimiento-sacudida,
+    .movimiento-compresion,
+    .movimiento-entrada,
+    .movimiento-rebote,
+    .pasos-expansion .q-expansion-item__content>* {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+    }
+}
+
+html[data-entrada="teclado"] .movimiento-entrada,
+html[data-entrada="teclado"] .q-page,
+html[data-entrada="teclado"] .nicegui-content,
+html[data-entrada="teclado"] .movimiento-rebote,
+html[data-entrada="teclado"] .movimiento-compresion,
+html[data-entrada="teclado"] .pasos-expansion .q-expansion-item__content>* {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+}
+
+.escritura-activa input,
+.escritura-activa textarea {
+    caret-color: var(--accent);
+}
+
+.q-field__control.escritura-activa {
+    isolation: isolate;
+}
+
+.q-field__control.escritura-activa::after {
+    content: "";
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    border: none;
+    border-radius: inherit;
+    background: var(--accent-soft);
+    pointer-events: none;
+    z-index: -1;
+    transform: none;
+    opacity: 0;
+    animation: escrituraPulso var(--escritura-pulso) var(--ease-std);
+}
+
+@keyframes escrituraPulso {
+    from { opacity: var(--escritura-opacidad); }
+    to { opacity: 0; }
+}
+
+.glosa-respuesta[data-escritura-estado="activo"] [data-escritura-seguimientos] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .q-field__control.escritura-activa::after {
+        animation: escrituraPulso var(--dur-reduced) var(--ease-std) !important;
+        transform: none !important;
+    }
+}
