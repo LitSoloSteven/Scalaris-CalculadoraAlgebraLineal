@@ -1,6 +1,8 @@
 """Resumen, traza paginada y navegación sincronizada de la solución."""
 from nicegui import ui
 
+from src.frontend.componentes.exportacion_pdf.montaje.integracion import region_pdf
+from src.frontend.componentes.raices.resultados.exportacion_raices import montar_exportacion_raices
 from src.frontend.componentes.reproductor_pasos import ReproductorPasos, renderizar_latex
 from src.frontend.componentes.raices.resultados.informe_continuidad_raices import mostrar_informe_continuidad
 from src.frontend.componentes.raices.resultados.tabla_raices_seleccionable import FormatoTablaRaices, TablaRaicesSeleccionable
@@ -34,7 +36,8 @@ class SalidaMetodosCerrados:
         self.datos = datos
         respuesta = datos["resultado"]
         biseccion = datos["metodo"] == BISECCION
-        with self.vista.contenedor_resultados:
+        contenedor = self.vista.contenedor_resultados
+        with contenedor, region_pdf("raices-resumen") as resumen:
             self._mostrar_candidato(datos)
             if biseccion:
                 self.vista.interruptor_examen = crear_interruptor_examen(self.vista) if respuesta.get("iteraciones") else None
@@ -46,6 +49,9 @@ class SalidaMetodosCerrados:
                     mostrar_sugerencias(self.vista, datos)
             if datos["aviso_grafica"]:
                 ui.label(datos["aviso_grafica"]).classes("text-sm texto-advertencia")
+        with contenedor:
+            montar_exportacion_raices(METODOS[datos["metodo"]], respuesta, contenedor, resumen,
+                                      lambda: self.vista.ultimo_resultado)
         if respuesta.get("entrada") or not biseccion:
             self._montar_traza(datos, velocidad)
         else:

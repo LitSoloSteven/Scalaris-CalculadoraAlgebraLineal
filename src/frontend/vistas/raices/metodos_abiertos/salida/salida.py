@@ -3,6 +3,8 @@ from collections.abc import Callable
 
 from nicegui import ui
 
+from src.frontend.componentes.exportacion_pdf.montaje.integracion import region_pdf
+from src.frontend.componentes.raices.resultados.exportacion_raices import montar_exportacion_raices
 from src.frontend.componentes.reproductor_pasos import ReproductorPasos
 from src.frontend.controladores.compartido.sesion.sesion_matricial import actualizar_contexto
 from src.frontend.controladores.raices.metodos_abiertos.pasos import construir_secuencia
@@ -27,7 +29,10 @@ class SalidaMetodosAbiertos:
         """Presenta el resultado y crea el reproductor de su procedimiento."""
         self.resultado = datos
         with contenedor_resultados:
-            mostrar_resumen(datos, panel_ia=getattr(self.vista, "panel_ia", None))
+            with region_pdf("raices-resumen") as resumen:
+                mostrar_resumen(datos, panel_ia=getattr(self.vista, "panel_ia", None))
+            metodo = "Secante" if datos.get("metodo") == "secante" else "Newton-Raphson"
+            montar_exportacion_raices(metodo, datos, contenedor_resultados, resumen, lambda: self.resultado)
             if datos.get("entrada") or datos.get("iteraciones"):
                 self._mostrar_tabla(datos)
         self._crear_reproductor(datos, contenedor_reproductor)
