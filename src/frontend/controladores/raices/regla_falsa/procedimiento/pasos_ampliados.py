@@ -1,6 +1,7 @@
 """Procedimiento configurado que conserva las filas originales y su foco pedagógico."""
 from dataclasses import replace
 
+from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import describir_expresion
 from src.frontend.controladores.raices.regla_falsa.procedimiento.pasos import construir_pasos
 from src.frontend.controladores.raices.regla_falsa.presentacion.presentacion_ampliada import datos_criterio, titulo_configurado
 
@@ -15,7 +16,7 @@ def construir_pasos_configurados(ampliado: dict) -> tuple:
     for paso in pasos:
         descripcion = paso.descripcion
         if paso.tipo == "planteamiento":
-            descripcion = f"f(x) = {entrada['expresion']} · {datos_criterio(ampliado)[1][1]}"
+            descripcion = f"{describir_expresion(entrada['expresion'])} · {datos_criterio(ampliado)[1][1]}"
         elif paso.tipo == "final":
             descripcion = titulo_configurado(respuesta, ampliado)
         explicacion = paso.explicacion + " " + condicion
