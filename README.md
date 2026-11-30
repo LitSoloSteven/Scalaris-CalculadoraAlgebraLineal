@@ -20,8 +20,8 @@ El directorio de inicio está en `/` y organiza las herramientas y escenas en ci
 
 | Herramienta | Funciones | Ruta |
 | --- | --- | --- |
-| Matrices | Evaluación de expresiones con suma, resta, producto, escalares, paréntesis y transpuesta. | `/algebra-lineal/matrices` |
-| Matriz inversa | Reducción de la matriz aumentada `[A \| I]` mediante Gauss-Jordan y detección de matrices singulares. | `/algebra-lineal/inversa` |
+| Matrices | Evaluación de expresiones con suma, resta, producto, división por escalar, potencias, inversa, transpuesta, suma directa y producto de Kronecker. | `/algebra-lineal/matrices` |
+| Matriz inversa | Gauss-Jordan sobre `[A \| I]` o adjunta mediante menores y cofactores. Incluye determinante, procedimiento, comprobación de la inversa y diagnóstico de singularidad. | `/algebra-lineal/inversa` |
 | Determinantes | Eliminación con pivoteo, identificada como `lu`, y expansión de Laplace por cofactores. | `/algebra-lineal/determinantes` |
 | Factorización LU | Descomposición `PA = LU` con pivoteo parcial, presentación de los factores y procedimiento. | `/algebra-lineal/factorizacion-lu` |
 
@@ -78,7 +78,7 @@ Para probarlo, selecciona **Recta y = 1 con operaciones trasladadas**, pulsa **C
 
 ## Captura y resultados
 
-- Las entradas algebraicas admiten enteros, decimales y fracciones como `-3/7`. El analizador numérico compartido no admite notación científica.
+- Las entradas algebraicas admiten enteros, decimales y fracciones como `-3/7`. Las celdas algebraicas rechazan notación científica. Los campos reales de los métodos de raíces admiten tolerancias como `1e-6`.
 - Las cuadrículas permiten navegar con flechas y distribuir tablas pegadas en formato TSV, como las copiadas desde una hoja de cálculo.
 - Las vistas ofrecen previsualización matemática, validación de entradas y procedimientos según la operación. Los reproductores permiten recorrer los pasos disponibles.
 - Al cambiar los datos se invalida el resultado anterior. Las vistas que calculan en segundo plano descartan respuestas que ya no corresponden a la captura vigente.
@@ -94,7 +94,8 @@ Para probarlo, selecciona **Recta y = 1 con operaciones trasladadas**, pulsa **C
 | Dimensiones de sistemas | Hasta 10 ecuaciones y 10 variables; la vista previa de ecuaciones tiene un presupuesto adicional de 48 celdas de coeficientes. |
 | Matrices del evaluador | Hasta 10 filas y 10 columnas por matriz. |
 | Expresión matricial | Hasta 2048 caracteres y 32 operaciones; también se limita el volumen de la traza. |
-| Matriz inversa | Orden máximo de 50; las vistas previas y el contexto de explicación tienen límites menores. |
+| Inversa por Gauss-Jordan | Orden máximo de 50; las vistas previas y el contexto de explicación tienen límites menores. |
+| Inversa por adjunta | Orden máximo de 8, sujeto al presupuesto de cofactores y al tamaño de los racionales. |
 | Determinante por cofactores | Orden máximo de 8, con presupuesto adicional de expansión. |
 | Dimensión de vectores | Hasta 10 componentes. |
 | Operaciones polinómicas personalizadas | Hasta 128 términos por coordenada y grado total máximo de 8 por monomio. El cálculo aplica además un presupuesto de expansión. |
@@ -102,6 +103,9 @@ Para probarlo, selecciona **Recta y = 1 con operaciones trasladadas**, pulsa **C
 | Independencia lineal | De 1 a 10 vectores. |
 | Modelo de Leontief | De 2 a 8 sectores. |
 | Transformaciones lineales | Hasta 8 filas y 8 columnas. |
+| Métodos de raíces | Expresiones de hasta 512 caracteres y hasta 500 iteraciones. Precisión decimal de bisección entre 0 y 15. |
+| Newton-Raphson y secante | Tolerancia entre `1e-15` y `1`; máximo de 500 iteraciones. |
+| Jacobi y Gauss-Seidel | Hasta 10 incógnitas y 100 iteraciones; aplican presupuestos adicionales de operaciones y tamaño de los racionales. |
 
 Los límites y las tolerancias se definen en [las constantes del dominio](src/backend/constantes.py). Cada herramienta aplica además las restricciones de su operación y de su captura.
 
@@ -247,7 +251,7 @@ Con el entorno activado, ejecuta la suite completa desde la raíz:
 python -m pytest -q
 ```
 
-La configuración descubre `tests/test_*.py`. Una prueba de integración ejecuta también los archivos `tests/test_*.js` con el ejecutor nativo de Node.js. Algunas comprobaciones de JavaScript usan `--expose-internals`, por lo que se recomienda el entorno de referencia indicado. No hace falta instalar paquetes de npm.
+La configuración descubre `tests/test_*.py`. Una prueba de integración ejecuta también los archivos `tests/test_*.js` con el ejecutor nativo de Node.js. Algunas comprobaciones de JavaScript usan `--expose-internals`, por lo que se recomienda el entorno de referencia indicado. No hace falta instalar paquetes de npm. Node.js debe estar disponible en el `PATH` de la terminal que ejecuta pytest.
 
 Para ejecutar un archivo de prueba concreto, indica su ruta a `python -m pytest`. Las comprobaciones cubren algoritmos, aritmética exacta, contratos de controladores, captura, ciclo de vida de las vistas y comportamiento de scripts de cliente. Algunas pruebas construyen componentes NiceGUI con el transporte simulado; no equivalen a una prueba visual en un navegador.
 
@@ -266,9 +270,83 @@ Las verificaciones con Playwright pueden generar capturas, instantáneas de pág
 - [Operaciones matriciales, Leontief y transformaciones](docs/DEMOSTRACION_P5.md)
 - [Bisección](docs/DEMOSTRACION_BISECCION.md)
 - [Regla falsa](docs/DEMOSTRACION_REGLA_FALSA.md)
+- [Inversa por adjunta](docs/DEMOSTRACION_INVERSA_ADJUNTA.md)
+- [Espacios y subespacios](docs/DEMOSTRACION_SUBESPACIOS.md)
 
 ## Participantes
 
 - Steven Cuadra
 - Carlos Rodriguez
-- Roger Sequeira
+- Roger Marcel Sequeíra Espinoza
+
+
+## Cómo usar Scalaris
+
+1. Ejecuta la aplicación y abre el directorio de inicio. Elige la herramienta según el tipo de ejercicio.
+2. Introduce los datos o carga un ejemplo. En las matrices escribe cada fracción en una celda, como `2/3`. Puedes pegar tablas con tabuladores y saltos de línea.
+3. Revisa la vista previa y selecciona el método disponible. En raíces, configura el intervalo o los puntos iniciales, el criterio de parada y el límite de iteraciones.
+4. Resuelve y recorre el procedimiento. Comprueba la clasificación, las condiciones del método y la causa de parada antes de interpretar la respuesta.
+5. Usa las transferencias entre herramientas compatibles para continuar el análisis. Exporta desde el control PDF de cada vista que lo ofrezca. El historial conserva capturas según la herramienta y la sesión.
+
+### Ejemplos de captura
+
+| Objetivo | Datos de ejemplo | Herramienta |
+| --- | --- | --- |
+| Resolver un sistema | Matriz `[[2, 1], [1, -1]]`, términos `[5, 1]` | Sistemas de ecuaciones |
+| Evaluar una expresión | Define matrices compatibles y escribe `2A-B` o `A*B` | Matrices |
+| Obtener una inversa | Matriz `[[1, 2], [3, 4]]`, método Gauss-Jordan o Adjunta | Matriz inversa |
+| Aproximar una raíz | `x^3-4*x-9`, intervalo `[2, 3]`, criterio de ancho `1e-6` | Métodos cerrados |
+| Aplicar Newton | `x^2-2`, punto inicial `1.5`, tolerancia `1e-6` | Métodos abiertos |
+| Aplicar secante | `x^2-2`, puntos iniciales `1` y `2`, tolerancia `1e-6` | Métodos abiertos |
+
+## Interpretación matemática
+
+### Aritmética y procedimientos
+
+Los sistemas y operaciones algebraicas trabajan con enteros y fracciones exactas capturados como texto. Las raíces de funciones son aproximaciones numéricas. Las conversiones para dibujar una escena geométrica no cambian la respuesta racional mostrada en las herramientas algebraicas.
+
+Gauss y Gauss-Jordan admiten sistemas rectangulares. Un sistema puede tener solución única, una familia paramétrica o ninguna solución. Una matriz singular permite calcular el determinante y justificar que no tiene inversa. Los métodos iterativos pueden detenerse por límites o falta de convergencia y deben interpretarse según su diagnóstico.
+
+### Expresiones para raíces
+
+La entrada actual recibe una expresión `f(x)` cuya raíz se busca. Admite `x`, constantes y funciones permitidas por la gramática, como `sin(x)`, `cos(x)`, `tan(x)`, `exp(x)`, `ln(x)` y `sqrt(x)`. Las potencias pueden escribirse con `^` y la captura normaliza notación matemática habitual. Revisa siempre la previsualización y la unidad angular; para los ejercicios trigonométricos del banco final se usa radianes.
+
+Para resolver `ln(x)+sin(x)=1.2`, escribe actualmente `ln(x)+sin(x)-1.2`. La aceptación directa de ecuaciones con ambos miembros está pendiente. Si el enunciado solamente contiene una expresión sin igualdad, confirma el problema antes de asumir un valor para el miembro faltante.
+
+Los denominadores deben ser distintos de cero, los argumentos de logaritmos positivos y los radicales reales deben respetar su dominio. Un cambio de signo a través de una discontinuidad no demuestra la existencia de una raíz. La búsqueda de intervalos candidatos ayuda a explorar y no certifica que se hayan encontrado todas las raíces.
+
+### Tolerancia y cifras mostradas
+
+En Bisección se pueden seleccionar criterios diferentes. El ancho del intervalo, el residuo `|f(x)|` y el error relativo aproximado son magnitudes distintas. Cumplir una tolerancia de ancho de `1e-6` no implica que el residuo sea menor que `1e-6`. Regla falsa y los métodos abiertos informan la condición que efectivamente determinó la parada.
+
+Los decimales de presentación no sustituyen la tolerancia del algoritmo. Los valores internos conservan su precisión y las tablas permiten inspeccionar el cálculo. Una raíz detectada en un extremo puede terminar sin iteraciones. La convergencia por residuo no certifica por sí sola unicidad ni una cota general del error en x.
+
+## Datos, conexión y configuración
+
+Scalaris es una aplicación web de ejecución local. El historial y los estados de cliente utilizan el almacenamiento de NiceGUI; los archivos de sesión locales viven en `.nicegui/`, están excluidos de Git y pueden contener ejercicios introducidos. Su persistencia depende de la sesión, la herramienta y el entorno. La exportación PDF permite conservar los resultados fuera de esa sesión.
+
+El cálculo matemático se ejecuta en Python. Glosa envía al proveedor OpenRouter el mensaje y el contexto preparado para la explicación. Su disponibilidad depende de la credencial, el modelo, la conexión y los límites del proveedor. Las explicaciones de Glosa deben contrastarse con el procedimiento calculado.
+
+La interfaz utiliza recursos externos como MathJax y tipografías. Para una demostración sin conexión, verifica previamente la carga y la caché de esos recursos. El modo `production` exige `STORAGE_SECRET`; publicar un servicio en Internet requiere además preparar el alojamiento y sus controles de acceso según el entorno de despliegue.
+
+## Resolución de problemas
+
+| Situación | Comprobación |
+| --- | --- |
+| Falta una dependencia al iniciar | Activa el entorno virtual y ejecuta `python -m pip install -r requirements.txt`. |
+| La suite falla al ejecutar JavaScript | Comprueba `node --version` y que Node.js esté disponible en el `PATH` de esa terminal. |
+| Glosa informa que no está configurada | Revisa la clave y un modelo válido. La variable del modelo vacía requiere configuración explícita. |
+| La función se rechaza por contener `=` | Escribe la diferencia entre el miembro izquierdo y el derecho. |
+| El método informa falta de cambio de signo | Revisa el dominio y el intervalo. En métodos abiertos revisa los puntos iniciales y su diagnóstico. |
+| Se alcanza un límite numérico o de expansión | Reduce el tamaño o la precisión solicitada según el mensaje. Para inversas grandes selecciona Gauss-Jordan. |
+| La exportación PDF o una fórmula se ve incompleta | Espera el renderizado, comprueba la conexión para los recursos y repite la exportación con el resultado vigente. |
+
+## Contribuciones y publicación
+
+El equipo trabaja con ramas de funcionalidad o corrección y utiliza `develop` para integración y `main` para las entregas. Antes de integrar, ejecuta las pruebas y comprueba el procedimiento de los ejemplos afectados. Las convenciones y responsabilidades están en [el manual de GitFlow](docs/Manual_GitFlow_.md).
+
+Para publicar `develop` en `main`, conserva la ascendencia entre las ramas mediante merge commit. Si se integra una rama que concilia el historial, conserva también sus dos padres mediante merge commit o avance rápido. Un squash de esa conciliación elimina la relación que permite las fusiones posteriores. El estado del repositorio remoto debe verificarse al publicar.
+
+## Licencia
+
+El código propio de Scalaris se distribuye bajo la [licencia MIT](LICENSE). Las dependencias, las bibliotecas incorporadas y los recursos de terceros conservan sus respectivas licencias y avisos de autoría.
