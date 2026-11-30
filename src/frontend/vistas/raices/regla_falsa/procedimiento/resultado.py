@@ -30,7 +30,7 @@ def mostrar_resultado(vista, respuesta: dict, ampliado: dict | None = None, *,
         _mostrar_datos(metricas_configuradas(respuesta, ampliado))
         for aviso in avisos_resumen(respuesta):
             ui.label(aviso).classes("text-sm texto-advertencia")
-        with ui.element("details").classes("regla-falsa-desplegable"):
+        with ui.element("details").classes("regla-falsa-desplegable").props("data-pdf-excluir"):
             with ui.element("summary"):
                 ui.label("Diagnóstico del cálculo")
             _mostrar_datos(detalles_diagnostico(respuesta))
@@ -57,9 +57,9 @@ def _montar_formato(vista, respuesta: dict) -> None:
         vista.formato = ui.number("Decimales de presentación", value=vista._precision_visual, min=0,
                                   max=D_MAXIMO, step=1).classes("w-full matriz-entrada")
         vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert")
+        ui.label("El formato cambia las cifras visibles; las iteraciones usan los valores internos.").classes(
+            "text-sm texto-secundario")
     vista.formato.on_value_change(lambda: _actualizar_formato(vista, respuesta))
-    ui.label("El formato cambia las cifras visibles; las iteraciones usan los valores internos.").classes(
-        "text-sm texto-secundario")
 
 
 def _actualizar_formato(vista, respuesta: dict) -> None:
