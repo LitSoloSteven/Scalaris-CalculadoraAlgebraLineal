@@ -53,9 +53,10 @@ def _copia_visible(vista, respuesta: dict, ampliado: dict | None, candidato: str
 def _montar_formato(vista, respuesta: dict) -> None:
     vista.valor_aproximacion = ui.label(aproximacion_presentada(respuesta, vista._precision_visual)).classes(
         "regla-falsa-numero regla-falsa-aproximacion texto-principal")
-    vista.formato = ui.number("Decimales de presentación", value=vista._precision_visual, min=0,
-                              max=D_MAXIMO, step=1).classes("w-full matriz-entrada").props("data-pdf-excluir")
-    vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert data-pdf-excluir")
+    with ui.element("div").classes("w-full").props("data-pdf-excluir"):
+        vista.formato = ui.number("Decimales de presentación", value=vista._precision_visual, min=0,
+                                  max=D_MAXIMO, step=1).classes("w-full matriz-entrada")
+        vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert")
     vista.formato.on_value_change(lambda: _actualizar_formato(vista, respuesta))
     ui.label("El formato cambia las cifras visibles; las iteraciones usan los valores internos.").classes(
         "text-sm texto-secundario")

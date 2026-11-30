@@ -29,7 +29,8 @@
     color: var(--text-main);
 }
 
-.pdf-secuencia > [data-pdf-captura] {
+.pdf-secuencia > [data-pdf-captura],
+:root[data-tema="papel"] [data-pdf-captura="raices-resumen"] {
     padding-bottom: var(--space-4);
 }
 
