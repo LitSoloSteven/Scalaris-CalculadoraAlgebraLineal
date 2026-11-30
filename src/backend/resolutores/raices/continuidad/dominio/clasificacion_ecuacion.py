@@ -16,15 +16,23 @@ def comprobar_ecuacion_resoluble(expresion: str) -> None:
     entrada = leer_entrada_funcion(expresion)
     if entrada.izquierda == entrada.derecha:
         raise ValueError(_IDENTIDAD)
-    if any(isinstance(nodo, ast.Constant) and type(nodo.value) is not int for nodo in ast.walk(residual)):
+    if _contiene_decimales(residual):
         return
     if ast.dump(residual.left) == ast.dump(residual.right):
         raise ValueError(_IDENTIDAD)
-    if any(isinstance(nodo, ast.Name) and nodo.id != "x" for nodo in ast.walk(residual)):
-        return
-    afin = argumento_afin(residual)
+    afin = _afin_exacto(residual)
     if afin is None or afin[0] != 0:
         return
     if afin[1] == 0:
         raise ValueError(_IDENTIDAD)
     raise ValueError("La ecuación es una contradicción: la diferencia entre los miembros es constante y distinta de cero.")
+
+
+def _contiene_decimales(arbol: ast.AST) -> bool:
+    return any(isinstance(nodo, ast.Constant) and type(nodo.value) is not int for nodo in ast.walk(arbol))
+
+
+def _afin_exacto(arbol: ast.AST):
+    if any(isinstance(nodo, ast.Name) and nodo.id != "x" for nodo in ast.walk(arbol)):
+        return None
+    return argumento_afin(arbol)

@@ -30,6 +30,7 @@ def montar_exportacion_raices(metodo: str, resultado: dict, contenedor, resumen,
     documento = SimpleNamespace(_huella_resultado=calcular_huella(entrada))
 
     def leer_estado() -> tuple:
+        """Entrega el resultado solo mientras su región original siga visible."""
         vigente = not resumen.is_deleted and resultado_actual() is resultado
         return contenedor, resultado if vigente else None, 0, resumen.id
 

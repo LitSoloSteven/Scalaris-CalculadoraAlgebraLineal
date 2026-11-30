@@ -29,6 +29,7 @@ def test_abiertos_conservan_la_ecuacion_y_revocan_pdf_al_editar(monkeypatch, met
     enlaces = _capturar_enlaces(monkeypatch)
 
     async def comprobar(vista, _):
+        """Contrasta el contenido documental y su vigencia en la vista abierta."""
         vista.restaurar_captura({"metodo": metodo, "expresion": _ECUACION, "x0": "1", "x1": "2"})
         await vista.previa_formula._tarea
         formulas = [elemento.content for elemento in vista.previa_formula.region.descendants()
@@ -58,6 +59,7 @@ def test_cerrados_guardan_la_ecuacion_y_aceptan_capturas_anteriores(monkeypatch,
     enlaces = _capturar_enlaces(monkeypatch)
 
     async def comprobar():
+        """Contrasta el resumen exportado y los recientes de la vista cerrada."""
         async with montar_vista(monkeypatch, metodo) as (vista, _):
             captura = captura_ejercicio(_ECUACION, "1", "2", "radianes")
             vista.cargar_captura(captura)
