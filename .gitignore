@@ -38,12 +38,7 @@ $RECYCLE.BIN/
 
 # Pruebas y cobertura
 .pytest_cache/
-.playwright-mcp/
 .coverage
 htmlcov/
 
 /.nicegui/
-/.codex/
-/.agents/
-/graphify-out/
-/relevos/automatizados/
