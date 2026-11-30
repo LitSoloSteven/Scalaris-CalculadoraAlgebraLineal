@@ -42,10 +42,13 @@ class SalidaMetodosCerrados:
             self._mostrar_candidato(datos)
             if biseccion:
                 self.vista.interruptor_examen = crear_interruptor_examen(self.vista) if respuesta.get("iteraciones") else None
+                if self.vista.interruptor_examen is not None:
+                    self.vista.interruptor_examen.props("data-pdf-excluir")
                 mostrar_resumen(self.vista, respuesta, self.vista.interruptor_examen,
                                 puntero=puntero, candidato=self.vista.candidato_activo)
             else:
-                mostrar_resultado(self.vista, respuesta, datos.get("ampliado"), candidato=self.vista.candidato_activo)
+                mostrar_resultado(self.vista, respuesta, datos.get("ampliado"),
+                                  candidato=self.vista.candidato_activo, contenedor=resumen)
                 if self.vista.candidato_activo is None:
                     mostrar_sugerencias(self.vista, datos)
             if datos["aviso_grafica"]:

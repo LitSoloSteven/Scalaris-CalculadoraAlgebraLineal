@@ -50,12 +50,12 @@ def _montar_formato(vista, respuesta: dict) -> None:
     with vista.detalle_resumen:
         _mostrar_detalle(respuesta, precision)
     vista.formato = ui.number("Decimales de presentación", value=precision, min=0,
-                              max=D_MAXIMO, step=1).classes("w-full matriz-entrada")
-    vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert")
+                              max=D_MAXIMO, step=1).classes("w-full matriz-entrada").props("data-pdf-excluir")
+    vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert data-pdf-excluir")
 
 
 def _montar_copia(vista, respuesta: dict, examen: ui.switch | None, candidato: str | None) -> Callable[[], None]:
-    contenedor = ui.column().classes("w-full")
+    contenedor = ui.column().classes("w-full").props("data-pdf-excluir")
 
     def _generar() -> dict:
         precision = getattr(vista, "_precision_visual", DECIMALES_PRESENTACION_DEFECTO)

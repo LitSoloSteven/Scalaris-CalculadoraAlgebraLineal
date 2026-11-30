@@ -15,9 +15,10 @@ from src.frontend.controladores.raices.regla_falsa.presentacion.presentacion_amp
 from .modo_examen import crear_interruptor_examen
 
 
-def mostrar_resultado(vista, respuesta: dict, ampliado: dict | None = None, *, candidato: str | None = None) -> None:
+def mostrar_resultado(vista, respuesta: dict, ampliado: dict | None = None, *,
+                      candidato: str | None = None, contenedor=None) -> None:
     """Presenta el sobre mediante texto escapado y conserva el estado real del motor."""
-    with vista.contenedor_resultados:
+    with contenedor if contenedor is not None else vista.contenedor_resultados:
         ui.label(titulo_configurado(respuesta, ampliado)).classes("text-xl font-bold texto-principal").props(
             "role=heading aria-level=3")
         ui.label(etiqueta_configurada(respuesta, ampliado)).classes("texto-secundario")
@@ -33,10 +34,11 @@ def mostrar_resultado(vista, respuesta: dict, ampliado: dict | None = None, *, c
             with ui.element("summary"):
                 ui.label("Diagnóstico del cálculo")
             _mostrar_datos(detalles_diagnostico(respuesta))
-        vista.interruptor_examen = crear_interruptor_examen(vista)
+        vista.interruptor_examen = crear_interruptor_examen(vista).props("data-pdf-excluir")
         if candidato is None:
             candidato = getattr(getattr(vista, "resolucion_multiple", None), "activo", None)
-        renderizar_copia_resultado(lambda: _copia_visible(vista, respuesta, ampliado, candidato))
+        with ui.column().classes("w-full").props("data-pdf-excluir"):
+            renderizar_copia_resultado(lambda: _copia_visible(vista, respuesta, ampliado, candidato))
 
 
 def _copia_visible(vista, respuesta: dict, ampliado: dict | None, candidato: str | None = None) -> dict:
@@ -52,8 +54,8 @@ def _montar_formato(vista, respuesta: dict) -> None:
     vista.valor_aproximacion = ui.label(aproximacion_presentada(respuesta, vista._precision_visual)).classes(
         "regla-falsa-numero regla-falsa-aproximacion texto-principal")
     vista.formato = ui.number("Decimales de presentación", value=vista._precision_visual, min=0,
-                              max=D_MAXIMO, step=1).classes("w-full matriz-entrada")
-    vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert")
+                              max=D_MAXIMO, step=1).classes("w-full matriz-entrada").props("data-pdf-excluir")
+    vista.error_formato = ui.label().classes("text-sm texto-advertencia").props("role=alert data-pdf-excluir")
     vista.formato.on_value_change(lambda: _actualizar_formato(vista, respuesta))
     ui.label("El formato cambia las cifras visibles; las iteraciones usan los valores internos.").classes(
         "text-sm texto-secundario")
