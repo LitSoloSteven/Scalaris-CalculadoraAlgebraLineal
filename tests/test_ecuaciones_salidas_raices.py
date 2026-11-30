@@ -73,7 +73,7 @@ def test_cerrados_guardan_la_ecuacion_y_aceptan_capturas_anteriores(monkeypatch,
                            if elemento._props.get("data-pdf-captura") == "raices-resumen")
             aproximacion = vista.valor_aproximacion if metodo == "regla_falsa" else vista.detalle_resumen
             assert aproximacion in resumen.descendants()
-            assert "data-pdf-excluir" in vista.formato._props
+            assert "data-pdf-excluir" in vista.formato.parent_slot.parent._props
             vista.cargar_captura({**captura, "expresion": "x^2-2"})
             assert not enlace.vigente(resultado)
             assert vista.capturar()["expresion"] == "x^2-2"
