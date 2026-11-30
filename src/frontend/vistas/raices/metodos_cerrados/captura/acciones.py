@@ -5,6 +5,7 @@ from nicegui import ui
 
 from src.frontend.controladores.raices.biseccion.captura.catalogo_criterios import DECIMALES_PRESENTACION_DEFECTO
 from src.frontend.controladores.raices.biseccion.presentacion.presentacion_criterio import titulo_estado
+from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import datos_ecuacion
 from src.frontend.controladores.raices.metodos_cerrados.adaptadores import BISECCION, METODOS
 from src.frontend.controladores.raices.regla_falsa.presentacion.presentacion_ampliada import descripcion_captura, titulo_configurado
 from src.frontend.controladores.compartido.sesion.sesion_matricial import registrar_calculo
@@ -37,7 +38,8 @@ class AccionesMetodosCerrados:
             return
         metodo = captura["metodo"]
         titulo = titulo_estado(respuesta) if metodo == BISECCION else titulo_configurado(respuesta, ampliado)
-        registrar_calculo(self._historial[metodo], {"captura": captura, "titulo": titulo})
+        guardada = {**captura, **datos_ecuacion(captura.get("expresion"))}
+        registrar_calculo(self._historial[metodo], {"captura": guardada, "titulo": titulo})
         if not self._recientes.is_deleted:
             self._mostrar_recientes()
 

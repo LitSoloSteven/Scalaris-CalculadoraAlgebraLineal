@@ -2,6 +2,7 @@
 from src.backend.resolutores.raices.biseccion.contratos.contrato_biseccion import ESTADO_DISCONTINUIDAD
 from src.frontend.componentes.reproductor_pasos.nucleo.modelo import GrupoReproductor, PasoReproductor
 from src.frontend.controladores.raices.biseccion.captura.catalogo_criterios import condicion_criterio
+from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import describir_expresion
 from src.frontend.controladores.raices.compartido.formato.formato_numerico_raices import numero
 
 COLUMNAS = (
@@ -41,7 +42,8 @@ def motivo(respuesta: dict) -> str:
 def construir_pasos(respuesta: dict) -> tuple[tuple, tuple]:
     """Adapta la traza al reproductor común, con planteamiento y cierre incluso sin iteraciones."""
     entrada = respuesta["entrada"]
-    descripcion = f"f(x) = {entrada['expresion']} en [{numero(entrada['extremo_izquierdo'])}, {numero(entrada['extremo_derecho'])}]"
+    intervalo = f"[{numero(entrada['extremo_izquierdo'])}, {numero(entrada['extremo_derecho'])}]"
+    descripcion = f"{describir_expresion(entrada['expresion'])} en {intervalo}"
     criterio = respuesta.get("criterio_solicitado")
     explicacion_inicial = "La garantía requiere continuidad en todo el intervalo y cambio de signo, salvo raíz en un extremo."
     explicacion_inicial += f" Unidad trigonométrica: {entrada.get('unidad_angular', 'radianes')}."

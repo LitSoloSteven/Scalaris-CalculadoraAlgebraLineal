@@ -2,6 +2,7 @@
 from src.ai.contexto.contexto import ContextoIA, EstadoContexto
 from src.frontend.componentes.glosa.interaccion.glosa_foco import crear_accion_explicacion
 from src.frontend.controladores.raices.biseccion.salidas.contexto_biseccion import resumir_contexto_biseccion
+from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import datos_ecuacion
 from src.frontend.controladores.raices.metodos_cerrados.adaptadores import BISECCION, METODOS
 from src.frontend.controladores.raices.regla_falsa.procedimiento.contexto_regla_falsa import resumir_contexto_regla_falsa
 from src.frontend.controladores.raices.regla_falsa.procedimiento.pasos import referencia_paso
@@ -25,7 +26,7 @@ def construir_contexto(vista) -> ContextoIA:
     foco = (referencia_paso(reproductor.pasos[reproductor.indice_actual], len(reproductor.pasos))
             if reproductor is not None and reproductor.pasos else None)
     return ContextoIA(
-        metodo, METODOS[metodo], "Búsqueda de raíces", captura,
+        metodo, METODOS[metodo], "Búsqueda de raíces", {**captura, **datos_ecuacion(captura.get("expresion"))},
         EstadoContexto(resultado=resumen, foco=foco, vacio=vista._cerrada or not bool(captura["expresion"]),
                        nota_ventana="La garantía requiere continuidad. El residuo no es una cota del error en x."),
     )

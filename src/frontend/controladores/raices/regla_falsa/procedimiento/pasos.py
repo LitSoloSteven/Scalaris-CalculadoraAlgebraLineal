@@ -4,6 +4,7 @@ from dataclasses import replace
 from src.ai.contexto.contexto import CapturaPaso, ReferenciaPaso
 from src.frontend.componentes.reproductor_pasos.nucleo.modelo import GrupoReproductor, PasoReproductor
 from src.frontend.controladores.raices.biseccion.presentacion.presentacion import numero
+from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import describir_expresion
 from src.frontend.controladores.raices.regla_falsa.presentacion.presentacion import titulo_estado
 from src.frontend.controladores.raices.regla_falsa.presentacion.tabla import ACCIONES
 
@@ -13,7 +14,7 @@ def construir_pasos(respuesta: dict) -> tuple[tuple[PasoReproductor, ...], tuple
     entrada = respuesta.get("entrada")
     descripcion = "Intervalo y tolerancia de residuo"
     if entrada:
-        descripcion = f"f(x) = {entrada['expresion']} · tolerancia {numero(entrada['tolerancia'], True)}"
+        descripcion = f"{describir_expresion(entrada['expresion'])} · tolerancia {numero(entrada['tolerancia'], True)}"
     pasos = [PasoReproductor(0, "planteamiento", descripcion,
                             "La garantía requiere continuidad y encierro; el residuo no es una cota del error en x.")]
     pasos.extend(_paso_iteracion(fila, indice) for indice, fila in enumerate(respuesta["iteraciones"], 1))

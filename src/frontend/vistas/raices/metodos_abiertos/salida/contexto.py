@@ -7,6 +7,7 @@ from src.ai.contexto.contexto import (
     sanear_cadena_usuario,
 )
 from src.frontend.componentes.glosa.interaccion.glosa_foco import crear_accion_explicacion
+from src.frontend.controladores.raices.compartido.formato.formato_funcion_real import datos_ecuacion
 from src.frontend.presentacion.sugerencias import Senales
 
 _METODOS_ETIQUETAS = {"newton": "Newton-Raphson", "secante": "Secante"}
@@ -23,6 +24,7 @@ def construir_contexto(vista) -> ContextoIA:
     captura_saneada = {
         **captura,
         "expresion": sanear_cadena_usuario(expresion, 256) if expresion else "",
+        **datos_ecuacion(expresion),
     }
     resumen = _resumir_resultado(vista.ultimo_resultado)
     reproductor = vista.reproductor

@@ -8,6 +8,7 @@ from ...compartido.errores_numericos import ErrorCapacidadNumerica
 from ..calculo.expansion_calculo import desarrollar_calculo
 from ..sintaxis.nodos_integral import NOMBRE_INTEGRAL, signo_infinito, variable_ligable
 from .normalizacion_funcion import normalizar_expresion
+from .entrada_funcion import leer_entrada_funcion
 from ..sintaxis.notacion_calculo import (
     AGREGADOS, DERIVADAS, GUARDIA_DERIVADA, MAXIMO_TERMINOS_AGREGADO, NOMBRES_ANGULARES, POSTFIJOS, entero_literal,
 )
@@ -35,7 +36,8 @@ def analizar_expresion(
 ) -> ast.Expression:
     """Devuelve AST validado para evaluar o proyectar; lanza ValueError/ErrorNoFinito."""
     unidad = validar_unidad_angular(unidad_angular)
-    arbol = _leer_expresion(expresion)
+    arbol = (_leer_expresion(normalizar_expresion(expresion)) if solo_constantes
+             else _leer_residual(expresion))
     variables = frozenset() if solo_constantes else _VARIABLE_INDEPENDIENTE
     _validar_arbol(arbol, variables)
     if not any(isinstance(nodo, ast.Call) and nodo.func.id in _CALCULO for nodo in ast.walk(arbol)):
@@ -45,8 +47,16 @@ def analizar_expresion(
     return arbol if conservar_calculo else desarrollado
 
 
-def _leer_expresion(expresion: str) -> ast.Expression:
-    normalizada = normalizar_expresion(expresion)
+def _leer_residual(expresion: str) -> ast.Expression:
+    entrada = leer_entrada_funcion(expresion)
+    izquierda = _leer_expresion(entrada.izquierda)
+    if entrada.derecha is None:
+        return izquierda
+    derecha = _leer_expresion(entrada.derecha)
+    return ast.Expression(body=ast.BinOp(left=izquierda.body, op=ast.Sub(), right=derecha.body))
+
+
+def _leer_expresion(normalizada: str) -> ast.Expression:
     try:
         arbol = ast.parse(normalizada, mode="eval")
     except (SyntaxError, RecursionError) as error:
