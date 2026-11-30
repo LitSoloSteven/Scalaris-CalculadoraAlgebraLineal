@@ -265,16 +265,6 @@ python -m compileall -q src tests
 
 La revisión visual debe incluir los tres temas, una ventana de 320 píxeles de ancho, zoom al 200 %, navegación con teclado y movimiento reducido. Comprueba el directorio de inicio, los selectores de métodos y las escenas del visualizador. Revisa que las fórmulas y tablas se puedan desplazar sin ocultar controles.
 
-Las verificaciones con Playwright pueden generar capturas, instantáneas de página y registros en `.playwright-mcp/`. Esta carpeta contiene evidencia local temporal, está excluida mediante `.gitignore` y no debe publicarse en el repositorio.
-
-## Guiones de demostración
-
-- [Operaciones matriciales, Leontief y transformaciones](docs/DEMOSTRACION_P5.md)
-- [Bisección](docs/DEMOSTRACION_BISECCION.md)
-- [Regla falsa](docs/DEMOSTRACION_REGLA_FALSA.md)
-- [Inversa por adjunta](docs/DEMOSTRACION_INVERSA_ADJUNTA.md)
-- [Espacios y subespacios](docs/DEMOSTRACION_SUBESPACIOS.md)
-
 ## Participantes
 
 - Steven Cuadra
@@ -297,7 +287,7 @@ Las verificaciones con Playwright pueden generar capturas, instantáneas de pág
 | Resolver un sistema | Matriz `[[2, 1], [1, -1]]`, términos `[5, 1]` | Sistemas de ecuaciones |
 | Evaluar una expresión | Define matrices compatibles y escribe `2A-B` o `A*B` | Matrices |
 | Obtener una inversa | Matriz `[[1, 2], [3, 4]]`, método Gauss-Jordan o Adjunta | Matriz inversa |
-| Aproximar una raíz | `x^3-4*x-9`, intervalo `[2, 3]`, criterio de ancho `1e-6` | Métodos cerrados |
+| Aproximar una raíz | `ln(x)+sin(x)=1.2`, intervalo `[1, 2]`, criterio de ancho `1e-6` | Métodos cerrados |
 | Aplicar Newton | `x^2-2`, punto inicial `1.5`, tolerancia `1e-6` | Métodos abiertos |
 | Aplicar secante | `x^2-2`, puntos iniciales `1` y `2`, tolerancia `1e-6` | Métodos abiertos |
 
@@ -311,9 +301,9 @@ Gauss y Gauss-Jordan admiten sistemas rectangulares. Un sistema puede tener solu
 
 ### Expresiones para raíces
 
-La entrada actual recibe una expresión `f(x)` cuya raíz se busca. Admite `x`, constantes y funciones permitidas por la gramática, como `sin(x)`, `cos(x)`, `tan(x)`, `exp(x)`, `ln(x)` y `sqrt(x)`. Las potencias pueden escribirse con `^` y la captura normaliza notación matemática habitual. Revisa siempre la previsualización y la unidad angular; para los ejercicios trigonométricos del banco final se usa radianes.
+Bisección, regla falsa, Newton-Raphson y secante admiten una expresión como `x^2-2` o una ecuación como `ln(x)+sin(x)=1.2`. En una ecuación, Scalaris muestra la igualdad y busca un cero de la diferencia entre el miembro izquierdo y el derecho. Una expresión sin igualdad se interpreta como `f(x)=0`.
 
-Para resolver `ln(x)+sin(x)=1.2`, escribe actualmente `ln(x)+sin(x)-1.2`. La aceptación directa de ecuaciones con ambos miembros está pendiente. Si el enunciado solamente contiene una expresión sin igualdad, confirma el problema antes de asumir un valor para el miembro faltante.
+Puedes usar `x`, constantes y funciones como `sin(x)`, `cos(x)`, `tan(x)`, `exp(x)`, `ln(x)` y `sqrt(x)`. Escribe las potencias con `^` y usa radianes para los argumentos trigonométricos.
 
 Los denominadores deben ser distintos de cero, los argumentos de logaritmos positivos y los radicales reales deben respetar su dominio. Un cambio de signo a través de una discontinuidad no demuestra la existencia de una raíz. La búsqueda de intervalos candidatos ayuda a explorar y no certifica que se hayan encontrado todas las raíces.
 
@@ -325,7 +315,7 @@ Los decimales de presentación no sustituyen la tolerancia del algoritmo. Los va
 
 ## Datos, conexión y configuración
 
-Scalaris es una aplicación web de ejecución local. El historial y los estados de cliente utilizan el almacenamiento de NiceGUI; los archivos de sesión locales viven en `.nicegui/`, están excluidos de Git y pueden contener ejercicios introducidos. Su persistencia depende de la sesión, la herramienta y el entorno. La exportación PDF permite conservar los resultados fuera de esa sesión.
+Scalaris guarda el historial y el estado de sesión en la carpeta local `.nicegui/`. Su persistencia depende de la herramienta y la sesión. Para conservar un resultado por separado, expórtalo a PDF desde la herramienta.
 
 El cálculo matemático se ejecuta en Python. Glosa envía al proveedor OpenRouter el mensaje y el contexto preparado para la explicación. Su disponibilidad depende de la credencial, el modelo, la conexión y los límites del proveedor. Las explicaciones de Glosa deben contrastarse con el procedimiento calculado.
 
@@ -338,16 +328,10 @@ La interfaz utiliza recursos externos como MathJax y tipografías. Para una demo
 | Falta una dependencia al iniciar | Activa el entorno virtual y ejecuta `python -m pip install -r requirements.txt`. |
 | La suite falla al ejecutar JavaScript | Comprueba `node --version` y que Node.js esté disponible en el `PATH` de esa terminal. |
 | Glosa informa que no está configurada | Revisa la clave y un modelo válido. La variable del modelo vacía requiere configuración explícita. |
-| La función se rechaza por contener `=` | Escribe la diferencia entre el miembro izquierdo y el derecho. |
+| La ecuación de raíces se rechaza | Escribe un solo signo `=` con una expresión a cada lado y comprueba la vista previa. |
 | El método informa falta de cambio de signo | Revisa el dominio y el intervalo. En métodos abiertos revisa los puntos iniciales y su diagnóstico. |
 | Se alcanza un límite numérico o de expansión | Reduce el tamaño o la precisión solicitada según el mensaje. Para inversas grandes selecciona Gauss-Jordan. |
 | La exportación PDF o una fórmula se ve incompleta | Espera el renderizado, comprueba la conexión para los recursos y repite la exportación con el resultado vigente. |
-
-## Contribuciones y publicación
-
-El equipo trabaja con ramas de funcionalidad o corrección y utiliza `develop` para integración y `main` para las entregas. Antes de integrar, ejecuta las pruebas y comprueba el procedimiento de los ejemplos afectados. Las convenciones y responsabilidades están en [el manual de GitFlow](docs/Manual_GitFlow_.md).
-
-Para publicar `develop` en `main`, conserva la ascendencia entre las ramas mediante merge commit. Si se integra una rama que concilia el historial, conserva también sus dos padres mediante merge commit o avance rápido. Un squash de esa conciliación elimina la relación que permite las fusiones posteriores. El estado del repositorio remoto debe verificarse al publicar.
 
 ## Licencia
 

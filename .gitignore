@@ -36,13 +36,14 @@ $RECYCLE.BIN/
 *.sqlite3
 *.tmp
 
-# Pruebas y cobertura (si llegan a usar pytest)
+# Pruebas y cobertura
 .pytest_cache/
 .playwright-mcp/
 .coverage
 htmlcov/
 
-.nicegui
+/.nicegui/
+/.codex/
 /.agents/
 /graphify-out/
 /relevos/automatizados/
