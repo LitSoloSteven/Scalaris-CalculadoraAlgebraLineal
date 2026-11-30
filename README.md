@@ -50,6 +50,8 @@ Las herramientas compatibles permiten transferir datos al visualizador sin volve
 
 Los enlaces `/utilidades/biseccion` y `/utilidades/regla-falsa` abren Métodos cerrados con el método correspondiente preseleccionado.
 
+Al presentar un resultado, indica el criterio de parada y su tolerancia. Un criterio de ancho compara la longitud del intervalo en unidades de `x`. Para exigir un máximo de `|f(x)|`, elige el criterio de residuo. Si un extremo ya es raíz, el cálculo puede terminar sin filas de iteración.
+
 ### Sistemas de numeración
 
 | Herramienta | Funciones | Ruta |
