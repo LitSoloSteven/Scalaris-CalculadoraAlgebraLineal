@@ -38,8 +38,9 @@ def test_accesos_publicos_comparten_identidad_recursos_y_grafica(monkeypatch, id
         comprobar_hoja_versionada(cliente.head_html)
         assert "estructura_metodos_raices.css?v=" in cliente.head_html
         assert "tema_graficos.js?v=" in cliente.head_html
+        assert "captura_pdf.js?v=" in cliente.head_html
         for recurso in ("vistas_biseccion.css", "vistas_regla_falsa.css", "vistas_metodos_abiertos.css",
-                        "grafico_biseccion.js", "captura_pdf.js"):
+                        "grafico_biseccion.js"):
             assert recurso not in cliente.head_html
         ruta = ruta_de(identificador)
         canonica = ruta_de("metodos_cerrados")
